@@ -1,93 +1,113 @@
-const express = require('express')
+const bcrypt = require('bcryptjs')
 const mongoose = require('mongoose')
-const path = require('path')
-const routes = require('./routes/route')
-const app = express()
-const methodOverride = require('method-override')
-const cookieParser = require('cookie-parser')
-const User = require('./models/admin_user')
-const jwt = require('jsonwebtoken')
+const { loadEnv, redactSecrets } = require('./lib/env')
+const {
+	createMemoryRepository,
+	createMongoRepository,
+} = require('./lib/repository')
+const { SEED_HOMEPAGE, SEED_PRICES } = require('./lib/seed_data')
+const { createApp } = require('./app')
 
-// Trust proxy headers (Traefik, Cloudflare, etc.)
-app.set('trust proxy', true)
+const SHUTDOWN_DRAIN_MS = 2000
+const SHUTDOWN_FORCE_EXIT_MS = 15000
 
-app.use(cookieParser())
-app.locals.userLoggedIn = 0
-app.locals.userID = ''
-app.locals.userRole = ''
+async function startServer() {
+	const env = loadEnv()
 
-//.env
-require('dotenv').config({
-	path: path.join(__dirname, './.env'),
-})
+	mongoose.set('strictQuery', true)
+	mongoose.set('sanitizeFilter', true)
 
-// Set Mongoose strictQuery option to suppress deprecation warning
-mongoose.set('strictQuery', false)
+	let repo
+	let isShuttingDown = false
 
-// Configure Express middleware BEFORE connecting to database
-app.use(express.urlencoded({ extended: true }))
-app.use(methodOverride('_method'))
-app.use(async (req, res, next) => {
-	if (req.cookies['x-access-token']) {
-		try {
-			const accessToken = req.cookies['x-access-token']
-			const { userId, exp } = await jwt.verify(accessToken, process.env.JWT_SECRET)
-			// If token has expired
-			if (exp < Date.now().valueOf() / 1000) {
-				return res.status(401).json({
-					error: 'JWT token has expired, please login to obtain a new one',
-				})
-			}
-			res.locals.loggedInUser = await User.findById(userId)
-			if (res.locals.loggedInUser) {
-				res.locals.userLoggedIn = 1
-				res.locals.userRole = res.locals.loggedInUser.role
-				res.locals.userID = userId
-			}
-			next()
-		} catch (error) {
-			next(error)
-		}
-	} else {
-		res.locals.userLoggedIn = 0
-		next()
-	}
-})
-//Setting up Handlebars
-app.set('view engine', 'ejs')
-app.set('views', __dirname + '/views')
-app.use('/src', express.static(__dirname + '/src'))
-app.use('/views', express.static(__dirname + '/views'))
-app.use('/assets', express.static(__dirname + '/assets'))
-app.use('/fonts', express.static(__dirname + '/assets/fonts'))
-app.use('/js', express.static(__dirname + '/assets/js'))
-app.use('/img', express.static(__dirname + '/assets/img'))
-app.use('/css', express.static(__dirname + '/assets/css'))
-app.use('/scripts', express.static(path.join(__dirname, '..', 'node_modules/accessibility/')))
-
-app.use('/', routes)
-
-//connect to mongodb and start server
-mongoose
-	.connect(process.env.dbURI, {
-		useNewUrlParser: true,
-		useUnifiedTopology: true,
-		maxPoolSize: process.env.DB_MAX_POOL_SIZE || 10,
-		serverSelectionTimeoutMS: process.env.DB_SERVER_SELECTION_TIMEOUT_MS || 5000,
-		socketTimeoutMS: process.env.DB_SOCKET_TIMEOUT_MS || 45000,
-	})
-	.then(() => {
-		console.log('✅ MongoDB connected successfully')
-		// Start server only after DB connection
-		const PORT = process.env.PORT || 3000
-		app.listen(PORT, '0.0.0.0', () => {
-			console.log(`🚀 Server running on port ${PORT}`)
-			console.log(`📱 Environment: ${process.env.NODE_ENV || 'development'}`)
-			console.log(`🔒 SSL/TLS handled by reverse proxy`)
-			console.log(`🌐 Ready for: Traefik, Cloudflare, or direct access`)
+	if (env.previewMode) {
+		const previewUsers = [
+			{
+				_id: '65f000000000000000000001',
+				username: env.previewAdminUser,
+				password: bcrypt.hashSync(env.previewAdminPass, 10),
+				role: 'admin',
+				tokenVersion: 0,
+			},
+		]
+		repo = createMemoryRepository({
+			prices: SEED_PRICES,
+			homepage: SEED_HOMEPAGE,
+			users: previewUsers,
 		})
+		console.warn(
+			`[preview] Running in non-production PREVIEW_MODE with in-memory seed data (admin user: ${env.previewAdminUser})`
+		)
+	} else {
+		await mongoose.connect(env.dbUri, {
+			maxPoolSize: env.dbMaxPoolSize,
+			serverSelectionTimeoutMS: env.dbServerSelectionTimeoutMs,
+			socketTimeoutMS: env.dbSocketTimeoutMs,
+		})
+		console.log('[db] MongoDB connected successfully')
+		repo = createMongoRepository()
+	}
+
+	const isReady = () => {
+		if (isShuttingDown) {
+			return false
+		}
+		if (env.previewMode) {
+			return true
+		}
+		return mongoose.connection.readyState === 1
+	}
+
+	const app = createApp({
+		repo,
+		jwtSecret: env.jwtSecret,
+		isProd: env.isProd,
+		trustProxy: env.trustProxy,
+		isReady,
 	})
-	.catch((err) => {
-		console.error('❌ MongoDB connection error:', err)
-		process.exit(1)
+
+	const server = app.listen(env.port, env.host, () => {
+		console.log(
+			`[server] Listening on http://${env.host}:${env.port} (${env.nodeEnv})`
+		)
 	})
+
+	function shutdown(signal) {
+		if (isShuttingDown) {
+			return
+		}
+		isShuttingDown = true
+		console.log(`[server] Received ${signal}, draining requests...`)
+
+		const forceTimer = setTimeout(() => {
+			console.error('[server] Forced shutdown after timeout')
+			process.exit(1)
+		}, SHUTDOWN_FORCE_EXIT_MS)
+		forceTimer.unref()
+
+		// Brief drain window so Traefik observes /healthz -> 503 before closing keep-alive sockets
+		setTimeout(() => {
+			server.close(async (closeErr) => {
+				if (closeErr) {
+					console.error('[server] Error closing HTTP server:', redactSecrets(closeErr))
+				}
+				if (!env.previewMode) {
+					try {
+						await mongoose.disconnect()
+					} catch (dbErr) {
+						console.error('[db] Error disconnecting MongoDB:', redactSecrets(dbErr))
+					}
+				}
+				process.exit(closeErr ? 1 : 0)
+			})
+		}, SHUTDOWN_DRAIN_MS)
+	}
+
+	process.on('SIGTERM', () => shutdown('SIGTERM'))
+	process.on('SIGINT', () => shutdown('SIGINT'))
+}
+
+startServer().catch((err) => {
+	console.error('[server] Failed to start:', redactSecrets(err))
+	process.exit(1)
+})

@@ -1,72 +1,41 @@
-<!DOCTYPE html>
-<html lang="en">
-	<head>
-		<title>Gambrinus</title>
-		<meta charset="utf-8" />
-		<meta name="google-site-verification" content="pp0GzWLAfGvRMh13SL9kLuxT_gnhFkCOlVOBObRtuEA" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-		<link href="https://fonts.googleapis.com/css?family=Playfair+Display:300,400,700,800|Open+Sans:300,400,700" rel="stylesheet" />
-
-		<link rel="stylesheet" href="/css/bootstrap.css" />
-		<link rel="stylesheet" href="/css/animate.css" />
-		<link rel="stylesheet" href="/css/owl.carousel.min.css" />
-
-		<link rel="stylesheet" href="/css/magnific-popup.css" />
-		<link rel="stylesheet" href="/css/aos.css" />
-
-		<link rel="stylesheet" href="/fonts/ionicons/css/ionicons.min.css" />
-		<link rel="stylesheet" href="/fonts/fontawesome/css/font-awesome.min.css" />
-
-		<link rel="stylesheet" href="/fonts/flaticon/font/flaticon.css" />
-		<!-- Theme Style -->
-		<link rel="stylesheet" href="/css/style.css" />
-		<link rel="stylesheet" href="/css/animate_hamburger.css" />
-	</head>
-	<body id="page-top">
-		<%- include('partials/header'); %>
-		<section id="home">
-			<div class="container">
-				<h2 class="text-uppercase text-warning mb-2">עדכונים</h2>
-				<hr class="star-dark mb-5" />
-				<div class="row">
-					<div class="col-lg-8 hebrew_text_alignment">
-						<div id="pc-details" tabindex="0">
-							<% homepage[0].he_description.forEach(element => { %>
-							<p><%=element%></p>
-							<% }) %>
-						</div>
-					</div>
-				</div>
+<%- include('partials/public_head') %>
+<%- include('partials/public_header') %>
+<main id="main-content" class="pub-home-main">
+	<section class="pub-home-hero" aria-labelledby="home-wordmark">
+		<h1 class="pub-home-wordmark" id="home-wordmark">Gambrinus</h1>
+		<p class="pub-home-tagline"><%= ui.tagline %></p>
+		<div class="pub-home-actions">
+			<a
+				class="pub-home-menu-btn<%= lang === 'he' ? ' is-primary' : '' %>"
+				href="/menu-hebrew"
+				lang="he"
+			><%= ui.menuCtas.he %></a>
+			<a
+				class="pub-home-menu-btn<%= lang === 'en' ? ' is-primary' : '' %>"
+				href="/menu-english"
+				lang="en"
+			><%= ui.menuCtas.en %></a>
+			<a
+				class="pub-home-menu-btn<%= lang === 'ru' ? ' is-primary' : '' %>"
+				href="/menu-russian"
+				lang="ru"
+			><%= ui.menuCtas.ru %></a>
+		</div>
+	</section>
+	<% if (announcements && announcements.length > 0) { %>
+	<div class="pub-home-stack">
+		<section class="pub-panel" id="updates" aria-labelledby="updates-heading">
+			<h2 class="pub-panel-heading" id="updates-heading">
+				<%- icons.star %>
+				<span><%= ui.updatesHeading %></span>
+			</h2>
+			<div class="pub-announcement-list">
+				<% announcements.forEach((line) => { %>
+				<p><%= line %></p>
+				<% }) %>
 			</div>
 		</section>
-		<br>
-		<br>
-		<br>
-		<br>
-		<section id="contact">
-			<div class="container">
-				<h2 class="text-uppercase text-warning mb-2">יצירת קשר</h2>
-				<hr class="star-dark mb-5" />
-				<div class="row">
-					<div class="col-lg-8 hebrew_text_alignment">
-						<div id="pc-details" tabindex="0">
-							<% homepage[0].contact_details.forEach(element => { %>
-								<p><%=element%></p>
-								<% }) %>
-							<p><a href="tel:<%=homepage[0].tel%>">טלפון: <%=homepage[0].tel_show%></a></p>
-						</div>
-					</div>
-				</div>
-			</div>
-		</section>
-		<%- include('partials/footer'); %>
-		<script src="/js/jquery-3.2.1.min.js"></script>
-		<script src="/js/jquery-migrate-3.0.1.min.js"></script>
-		<script src="/js/popper.min.js"></script>
-		<script src="/js/bootstrap.min.js"></script>
-		<script src="/js/owl.carousel.min.js"></script>
-		<script src="/js/aos.js"></script>
-		<script src="/js/main.js"></script>
-		<script src="/js/freelancer.js"></script>
-	</body>
-</html>
+	</div>
+	<% } %>
+</main>
+<%- include('partials/public_footer') %>

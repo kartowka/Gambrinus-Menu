@@ -4,11 +4,14 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .npm/
-package-lock.json
 
-# Environment files
-.env*
+# Environment files (block root and nested paths like src/.env)
+**/.env*
 !.env.example
+
+# Workspace scratch and git worktrees
+.scratch/
+.worktrees/
 
 # Development files
 .vscode/
@@ -42,7 +45,7 @@ LICENSE
 *.md
 docs/
 
-# Images and large assets (keep only essential ones)
+# Images and large assets (keep only essential runtime assets under src/assets/img/)
 *.png
 *.jpg
 *.jpeg

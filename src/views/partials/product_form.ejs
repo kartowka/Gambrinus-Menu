@@ -1,0 +1,283 @@
+<%
+	const translations = (item && item.translations) || {};
+	const heBlock = translations.he || { name: '', description: [] };
+	const enBlock = translations.en || { name: '', description: [] };
+	const ruBlock = translations.ru || { name: '', description: [] };
+	const heLines = Array.isArray(heBlock.description) && heBlock.description.length > 0 ? heBlock.description : [''];
+	const enLines = Array.isArray(enBlock.description) && enBlock.description.length > 0 ? enBlock.description : [''];
+	const ruLines = Array.isArray(ruBlock.description) && ruBlock.description.length > 0 ? ruBlock.description : [''];
+	const countNonEmpty = (arr) => (Array.isArray(arr) ? arr.filter((l) => typeof l === 'string' && l.trim()).length : 0);
+	const isAvailable = item && item.available !== false;
+	const isRecommended = Boolean(item && item.recommended === true);
+	const selectedCategory = item && typeof item.category === 'string' ? item.category : '';
+	const hasValidCategory = categories.some((c) => c.id === selectedCategory);
+	const sortOrderVal = item && Number.isFinite(Number(item.sortOrder)) ? item.sortOrder : 0;
+	const langPanels = [
+		{
+			code: 'he',
+			tabLabel: 'HE · RTL',
+			fullLabel: 'Hebrew (RTL)',
+			dir: 'rtl',
+			nameField: 'he_name',
+			descField: 'he_description',
+			nameValue: heBlock.name || '',
+			lines: heLines,
+			count: countNonEmpty(heBlock.description),
+			namePlaceholder: 'לדוגמה: אנטריקוט מיושן',
+			required: true,
+		},
+		{
+			code: 'en',
+			tabLabel: 'EN · LTR',
+			fullLabel: 'English (LTR)',
+			dir: 'ltr',
+			nameField: 'en_name',
+			descField: 'en_description',
+			nameValue: enBlock.name || '',
+			lines: enLines,
+			count: countNonEmpty(enBlock.description),
+			namePlaceholder: 'e.g. Aged Entrecote',
+			required: false,
+		},
+		{
+			code: 'ru',
+			tabLabel: 'RU · LTR',
+			fullLabel: 'Russian (LTR)',
+			dir: 'ltr',
+			nameField: 'ru_name',
+			descField: 'ru_description',
+			nameValue: ruBlock.name || '',
+			lines: ruLines,
+			count: countNonEmpty(ruBlock.description),
+			namePlaceholder: 'Например: Антрекот',
+			required: false,
+		},
+	];
+%>
+
+<% if (Array.isArray(errors) && errors.length > 0) { %>
+<div class="adm-alert is-error" role="alert">
+	<span class="adm-alert-icon"><%- icons.alert %></span>
+	<div class="adm-alert-body">
+		<strong>Please fix the following before saving:</strong>
+		<ul class="adm-error-list">
+			<% errors.forEach(function (errMsg) { %>
+			<li><%= errMsg %></li>
+			<% }); %>
+		</ul>
+	</div>
+</div>
+<% } %>
+
+<form method="POST" action="<%= formAction %>" class="adm-form" data-submit-lock novalidate>
+	<input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+	<section class="adm-card" aria-labelledby="core-details-heading">
+		<h2 class="adm-card-title" id="core-details-heading">Core Details</h2>
+
+		<div class="adm-field-grid is-two">
+			<div class="adm-field">
+				<label class="adm-label" for="dish-category">Category</label>
+				<select id="dish-category" name="category" class="adm-select" required>
+					<% if (!hasValidCategory) { %>
+					<option value="" selected disabled>Select a category…</option>
+					<% } %>
+					<% categories.forEach(function (cat) { %>
+					<option value="<%= cat.id %>" <%= selectedCategory === cat.id ? 'selected' : '' %>>
+						<%= cat.labels.en %> — <%= cat.labels.he %>
+					</option>
+					<% }); %>
+				</select>
+			</div>
+
+			<div class="adm-field">
+				<label class="adm-label" for="dish-price">Price (&#8362;)</label>
+				<input
+					type="text"
+					id="dish-price"
+					name="price"
+					class="adm-input"
+					dir="ltr"
+					maxlength="40"
+					value="<%= item && typeof item.price === 'string' ? item.price : '' %>"
+					placeholder="e.g. 50 or 100/170"
+				/>
+				<span class="adm-hint">Single (50) or dual portion (100/170). Preserved when out of stock.</span>
+			</div>
+		</div>
+
+		<div class="adm-field-grid is-two adm-mt-md">
+			<label class="adm-toggle-row" for="dish-available">
+				<span class="adm-toggle-text">
+					<span class="adm-toggle-title">Available (In Stock)</span>
+					<span
+						class="adm-toggle-desc"
+						data-toggle-desc-for="dish-available"
+						data-on-text="Shows price on public menu"
+						data-off-text="Shows Out of Stock badge (no ₪)"
+					><%= isAvailable ? 'Shows price on public menu' : 'Shows Out of Stock badge (no ₪)' %></span>
+				</span>
+				<span class="adm-switch">
+					<input type="hidden" name="available" value="false" />
+					<input
+						type="checkbox"
+						id="dish-available"
+						name="available"
+						value="true"
+						class="adm-switch-input"
+						<%= isAvailable ? 'checked' : '' %>
+					/>
+					<span class="adm-switch-track"></span>
+				</span>
+			</label>
+
+			<label class="adm-toggle-row" for="dish-recommended">
+				<span class="adm-toggle-text">
+					<span class="adm-toggle-title">Recommended</span>
+					<span
+						class="adm-toggle-desc"
+						data-toggle-desc-for="dish-recommended"
+						data-on-text="Highlighted with star badge"
+						data-off-text="Standard menu listing"
+					><%= isRecommended ? 'Highlighted with star badge' : 'Standard menu listing' %></span>
+				</span>
+				<span class="adm-switch">
+					<input type="hidden" name="recommended" value="false" />
+					<input
+						type="checkbox"
+						id="dish-recommended"
+						name="recommended"
+						value="true"
+						class="adm-switch-input is-amber"
+						<%= isRecommended ? 'checked' : '' %>
+					/>
+					<span class="adm-switch-track"></span>
+				</span>
+			</label>
+		</div>
+
+		<div class="adm-field-grid is-two adm-mt-md">
+			<div class="adm-field">
+				<label class="adm-label" for="dish-sort-order">
+					Display Order <span class="adm-label-opt">(optional)</span>
+				</label>
+				<input
+					type="number"
+					id="dish-sort-order"
+					name="sortOrder"
+					class="adm-input"
+					dir="ltr"
+					min="-9999"
+					max="9999"
+					step="1"
+					value="<%= sortOrderVal %>"
+				/>
+				<span class="adm-hint">Lower numbers appear first in the category (default 0).</span>
+			</div>
+		</div>
+	</section>
+
+	<section class="adm-card" aria-labelledby="translations-heading" data-lang-tabs>
+		<h2 class="adm-card-title" id="translations-heading">
+			<span>Translations &amp; Descriptions</span>
+		</h2>
+
+		<div class="adm-lang-tabs" role="tablist" aria-label="Dish language">
+			<% langPanels.forEach(function (panel, idx) { %>
+			<button
+				type="button"
+				role="tab"
+				id="tab-<%= panel.code %>"
+				class="adm-tab-btn<%= idx === 0 ? ' is-active' : '' %>"
+				aria-selected="<%= idx === 0 ? 'true' : 'false' %>"
+				aria-controls="panel-<%= panel.code %>"
+				data-lang-tab="<%= panel.code %>"
+			>
+				<span><%= panel.tabLabel %></span>
+				<span class="adm-tab-count" data-tab-count="<%= panel.code %>"><%= panel.count %></span>
+			</button>
+			<% }); %>
+		</div>
+
+		<% langPanels.forEach(function (panel, idx) { %>
+		<div
+			role="tabpanel"
+			id="panel-<%= panel.code %>"
+			aria-labelledby="tab-<%= panel.code %>"
+			data-lang-panel="<%= panel.code %>"
+			<% if (idx !== 0) { %>hidden<% } %>
+		>
+			<div class="adm-field adm-mb-md">
+				<label class="adm-label" for="dish-<%= panel.nameField %>">
+					Dish Name — <%= panel.fullLabel %><% if (panel.required) { %> <span class="adm-req" aria-hidden="true">*</span><% } %>
+				</label>
+				<input
+					type="text"
+					id="dish-<%= panel.nameField %>"
+					name="<%= panel.nameField %>"
+					class="adm-input"
+					dir="<%= panel.dir %>"
+					maxlength="160"
+					value="<%= panel.nameValue %>"
+					placeholder="<%= panel.namePlaceholder %>"
+					<% if (panel.required) { %>required<% } %>
+				/>
+			</div>
+
+			<div class="adm-field">
+				<span class="adm-label">Description Lines — <%= panel.fullLabel %></span>
+				<div
+					class="adm-desc-list"
+					data-lines-list
+					data-field-name="<%= panel.descField %>"
+					data-line-dir="<%= panel.dir %>"
+					data-line-lang="<%= panel.code %>"
+					data-line-label="<%= panel.fullLabel %> description line"
+				>
+					<% panel.lines.forEach(function (line, lineIdx) { %>
+					<div class="adm-desc-item" data-line-row>
+						<textarea
+							class="adm-textarea"
+							rows="2"
+							name="<%= panel.descField %>"
+							dir="<%= panel.dir %>"
+							maxlength="400"
+							placeholder="Description line <%= lineIdx + 1 %>"
+							aria-label="<%= panel.fullLabel %> description line <%= lineIdx + 1 %>"
+						><%= line %></textarea>
+						<button
+							type="button"
+							class="adm-remove-line-btn"
+							data-remove-line
+							aria-label="Remove <%= panel.fullLabel %> line <%= lineIdx + 1 %>"
+						>
+							<svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<line x1="18" y1="6" x2="6" y2="18" />
+								<line x1="6" y1="6" x2="18" y2="18" />
+							</svg>
+						</button>
+					</div>
+					<% }); %>
+				</div>
+				<div>
+					<button
+						type="button"
+						class="adm-btn is-sm"
+						data-add-line
+					>
+						<%- icons.plus %>
+						<span>Add description line</span>
+					</button>
+				</div>
+			</div>
+		</div>
+		<% }); %>
+	</section>
+
+	<div class="adm-form-footer">
+		<a href="/edit_products" class="adm-btn">Cancel</a>
+		<button type="submit" class="adm-btn is-primary" data-loading-text="Saving…">
+			<%= submitLabel %>
+		</button>
+	</div>
+</form>

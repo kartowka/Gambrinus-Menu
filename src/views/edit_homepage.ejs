@@ -1,101 +1,245 @@
-<!DOCTYPE html>
-<html lang="en">
-	<head>
-		<title>Gambrinus edit homepage</title>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-		<link href="https://fonts.googleapis.com/css?family=Playfair+Display:300,400,700,800|Open+Sans:300,400,700" rel="stylesheet" />
+<%
+	const announcements = (homepage && homepage.announcements) || { he: [], en: [], ru: [] };
+	const contact = (homepage && homepage.contact) || { tel: '', telDisplay: '', details: [] };
+	const heLines = Array.isArray(announcements.he) && announcements.he.length > 0 ? announcements.he : [''];
+	const enLines = Array.isArray(announcements.en) && announcements.en.length > 0 ? announcements.en : [''];
+	const ruLines = Array.isArray(announcements.ru) && announcements.ru.length > 0 ? announcements.ru : [''];
+	const contactLines = Array.isArray(contact.details) && contact.details.length > 0 ? contact.details : [''];
+	const countNonEmpty = (arr) => (Array.isArray(arr) ? arr.filter((l) => typeof l === 'string' && l.trim()).length : 0);
+	const safePreviewTel = sanitizeTelHref(contact.tel || '');
+	const previewDisplay = (contact.telDisplay || '').trim() || safePreviewTel;
+	const announcementPanels = [
+		{
+			code: 'he',
+			tabLabel: 'HE · RTL',
+			fullLabel: 'Hebrew (RTL)',
+			dir: 'rtl',
+			fieldName: 'he_description',
+			lines: heLines,
+			count: countNonEmpty(announcements.he),
+		},
+		{
+			code: 'en',
+			tabLabel: 'EN · LTR',
+			fullLabel: 'English (LTR)',
+			dir: 'ltr',
+			fieldName: 'en_description',
+			lines: enLines,
+			count: countNonEmpty(announcements.en),
+		},
+		{
+			code: 'ru',
+			tabLabel: 'RU · LTR',
+			fullLabel: 'Russian (LTR)',
+			dir: 'ltr',
+			fieldName: 'ru_description',
+			lines: ruLines,
+			count: countNonEmpty(announcements.ru),
+		},
+	];
+%>
+<%- include('partials/admin_head', { pageTitle: 'Edit Homepage' }) %>
+			<%- include('partials/admin_header', { activeNav: 'homepage', narrowMain: true }) %>
+			<main class="adm-main is-narrow">
+				<div class="adm-page-head">
+					<div>
+						<h1 class="adm-page-title">Edit Homepage &amp; Contact</h1>
+						<p class="adm-page-sub">All three languages are preserved on save — no overwritten translations.</p>
+					</div>
+				</div>
 
-		<link rel="stylesheet" href="/css/bootstrap.css" />
-		<link rel="stylesheet" href="/css/animate.css" />
-		<link rel="stylesheet" href="/css/owl.carousel.min.css" />
+				<% if (Array.isArray(errors) && errors.length > 0) { %>
+				<div class="adm-alert is-error" role="alert">
+					<span class="adm-alert-icon"><%- icons.alert %></span>
+					<div class="adm-alert-body">
+						<strong>Please fix the following before saving:</strong>
+						<ul class="adm-error-list">
+							<% errors.forEach(function (errMsg) { %>
+							<li><%= errMsg %></li>
+							<% }); %>
+						</ul>
+					</div>
+				</div>
+				<% } %>
 
-		<link rel="stylesheet" href="/css/magnific-popup.css" />
-		<link rel="stylesheet" href="/css/aos.css" />
+				<form method="POST" action="/edit_homepage" class="adm-form" data-submit-lock novalidate>
+					<input type="hidden" name="_csrf" value="<%= csrfToken %>" />
 
-		<link rel="stylesheet" href="/css/bootstrap-datepicker.css" />
-		<link rel="stylesheet" href="/css/jquery.timepicker.css" />
+					<section class="adm-card" aria-labelledby="announcements-heading" data-lang-tabs>
+						<h2 class="adm-card-title" id="announcements-heading">Restaurant Announcements</h2>
 
-		<link rel="stylesheet" href="/fonts/ionicons/css/ionicons.min.css" />
-		<link rel="stylesheet" href="/fonts/fontawesome/css/font-awesome.min.css" />
+						<div class="adm-lang-tabs" role="tablist" aria-label="Announcement language">
+							<% announcementPanels.forEach(function (panel, idx) { %>
+							<button
+								type="button"
+								role="tab"
+								id="home-tab-<%= panel.code %>"
+								class="adm-tab-btn<%= idx === 0 ? ' is-active' : '' %>"
+								aria-selected="<%= idx === 0 ? 'true' : 'false' %>"
+								aria-controls="home-panel-<%= panel.code %>"
+								data-lang-tab="<%= panel.code %>"
+							>
+								<span><%= panel.tabLabel %></span>
+								<span class="adm-tab-count" data-tab-count="<%= panel.code %>"><%= panel.count %></span>
+							</button>
+							<% }); %>
+						</div>
 
-		<link rel="stylesheet" href="/fonts/flaticon/font/flaticon.css" />
-
-		<!-- Theme Style -->
-		<link rel="stylesheet" href="/css/style.css" />
-	</head>
-	<body>
-		<%- include('partials/header'); %>
-		<div class="site-wrap">
-			<div class="main-wrap">
-				<div class="cover_1 cover_sm">
-					<div class="section">
-						<div class="container">
-							<div class="row justify-content-center">
-								<div class="col-md-8" data-aos="fade-up">
-									<div class="card-body">
-                                        <h1>עדכון דף הבית</h1>
-                                        <br>
-										<form method="POST">
-                                            <div class="he_descriptions">
-                                                <% homepage[0].he_description.forEach(element => { %>
-												<div class="form-group hebrew_text">
-													<label for="he_name">עדכונים</label>
-													<textarea class="form-control" placeholder="<%= element %> " id="he_description" name="he_description[]"><%= element %> </textarea>
-												</div>
-                                                <% }) %>
-											</div>
-											<div class="form-row">
-												<div class="form-group col-md-6">
-													<a href="javascript:void(0);" id="add_he_description" class="btn btn-primary mb-3">הוספת תיאור נוסף</a>
-												</div>
-												<div class="form-group col-md-6">
-													<a href="javascript:void(0);" id="delete_he_description" class="btn btn-danger mb-3">הוסרת תיאור אחרון</a>
-												</div>
-											</div>
-                                            <h1>עדכון צור קשר</h1>
-                                            <br>
-                                            <div class="contact_details">
-                                                <% homepage[0].contact_details.forEach(element => { %>
-												<div class="form-group hebrew_text">
-													<label for="he_name">פרטי התקשרות</label>
-													<textarea class="form-control" placeholder="<%= element %> " id="contact_details" name="contact_details[]"><%= element %> </textarea>
-												</div>
-                                                <% }) %>
-											</div>
-											<div class="form-row">
-												<div class="form-group col-md-6">
-													<a href="javascript:void(0);" id="add_contact_details" class="btn btn-primary mb-3">הוספת תיאור נוסף</a>
-												</div>
-												<div class="form-group col-md-6">
-													<a href="javascript:void(0);" id="delete_contact_details" class="btn btn-danger mb-3">הוסרת תיאור אחרון</a>
-												</div>
-											</div>
-                                            <div class="form-group">
-                                                <label for="he_name">טלפון</label>
-                                                <textarea class="form-control" placeholder="<%= homepage[0].tel %> " id="tel" name="tel"><%= homepage[0].tel %> </textarea>
-                                            </div>
-											<div class="form-group">
-												<button class="btn btn-primary" type="submit" onclick="" id="edit_btn" value="<%=homepage[0].id%>" name="id">Save</button>
-											</div>
-										</form>
-									<a href="javascript:history.back()">Back to previous page</a>
-									<%- include('partials/footer'); %>
+						<% announcementPanels.forEach(function (panel, idx) { %>
+						<div
+							role="tabpanel"
+							id="home-panel-<%= panel.code %>"
+							aria-labelledby="home-tab-<%= panel.code %>"
+							data-lang-panel="<%= panel.code %>"
+							<% if (idx !== 0) { %>hidden<% } %>
+						>
+							<div class="adm-field">
+								<span class="adm-label">Announcement Lines — <%= panel.fullLabel %></span>
+								<div
+									class="adm-desc-list"
+									data-lines-list
+									data-field-name="<%= panel.fieldName %>"
+									data-line-dir="<%= panel.dir %>"
+									data-line-lang="<%= panel.code %>"
+									data-line-label="<%= panel.fullLabel %> announcement line"
+								>
+									<% panel.lines.forEach(function (line, lineIdx) { %>
+									<div class="adm-desc-item" data-line-row>
+										<textarea
+											class="adm-textarea"
+											rows="2"
+											name="<%= panel.fieldName %>"
+											dir="<%= panel.dir %>"
+											maxlength="500"
+											placeholder="Announcement line <%= lineIdx + 1 %>"
+											aria-label="<%= panel.fullLabel %> announcement line <%= lineIdx + 1 %>"
+										><%= line %></textarea>
+										<button
+											type="button"
+											class="adm-remove-line-btn"
+											data-remove-line
+											aria-label="Remove <%= panel.fullLabel %> line <%= lineIdx + 1 %>"
+										>
+											<svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+												<line x1="18" y1="6" x2="6" y2="18" />
+												<line x1="6" y1="6" x2="18" y2="18" />
+											</svg>
+										</button>
+									</div>
+									<% }); %>
+								</div>
+								<div>
+									<button type="button" class="adm-btn is-sm" data-add-line>
+										<%- icons.plus %>
+										<span>Add announcement line</span>
+									</button>
 								</div>
 							</div>
 						</div>
-					</div>
-				</div>
-			</div>
-		</div>
+						<% }); %>
+					</section>
 
-		<script src="/js/jquery-3.2.1.min.js"></script>
-		<script src="/js/jquery-migrate-3.0.1.min.js"></script>
-		<script src="/js/popper.min.js"></script>
-		<script src="/js/bootstrap.min.js"></script>
-		<script src="/js/owl.carousel.min.js"></script>
-		<script src="/js/aos.js"></script>
-		<script src="/js/main.js"></script>
-		<script src="/js/description_add.js"></script>
+					<section class="adm-card" aria-labelledby="contact-heading">
+						<h2 class="adm-card-title" id="contact-heading">Contact Details &amp; Phone</h2>
+
+						<div class="adm-field adm-mb-md">
+							<span class="adm-label">Address &amp; Hours Lines</span>
+							<div
+								class="adm-desc-list"
+								data-lines-list
+								data-field-name="contact_details"
+								data-line-dir="auto"
+								data-line-label="Contact detail line"
+							>
+								<% contactLines.forEach(function (line, lineIdx) { %>
+								<div class="adm-desc-item" data-line-row>
+									<textarea
+										class="adm-textarea"
+										rows="2"
+										name="contact_details"
+										dir="auto"
+										maxlength="300"
+										placeholder="Contact detail line <%= lineIdx + 1 %>"
+										aria-label="Contact detail line <%= lineIdx + 1 %>"
+									><%= line %></textarea>
+									<button
+										type="button"
+										class="adm-remove-line-btn"
+										data-remove-line
+										aria-label="Remove contact detail line <%= lineIdx + 1 %>"
+									>
+										<svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<line x1="18" y1="6" x2="6" y2="18" />
+											<line x1="6" y1="6" x2="18" y2="18" />
+										</svg>
+									</button>
+								</div>
+								<% }); %>
+							</div>
+							<div>
+								<button type="button" class="adm-btn is-sm" data-add-line>
+									<%- icons.plus %>
+									<span>Add contact line</span>
+								</button>
+							</div>
+						</div>
+
+						<div class="adm-field-grid is-two">
+							<div class="adm-field">
+								<label class="adm-label" for="home-tel-show">Display Phone</label>
+								<input
+									type="tel"
+									id="home-tel-show"
+									name="tel_show"
+									class="adm-input"
+									dir="ltr"
+									maxlength="40"
+									value="<%= (contact.telDisplay || '').trim() %>"
+									placeholder="08-8655719"
+								/>
+								<span class="adm-hint">Shown to guests in the footer and homepage.</span>
+							</div>
+							<div class="adm-field">
+								<label class="adm-label" for="home-tel">Dial URI Number (tel:)</label>
+								<input
+									type="tel"
+									id="home-tel"
+									name="tel"
+									class="adm-input"
+									dir="ltr"
+									maxlength="25"
+									value="<%= (contact.tel || '').trim() %>"
+									placeholder="+972-8-8655719"
+								/>
+								<span class="adm-hint">Whitespace is trimmed automatically on save.</span>
+							</div>
+						</div>
+
+						<div class="adm-phone-preview" aria-live="polite">
+							<span class="adm-phone-preview-label">Live dial preview:</span>
+							<a
+								id="home-tel-preview"
+								class="adm-phone-preview-link"
+								href="tel:<%= safePreviewTel %>"
+							>
+								<%- icons.phone %>
+								<span id="home-tel-preview-display" dir="ltr"><%= previewDisplay %></span>
+								<span class="adm-phone-preview-uri" id="home-tel-preview-uri" dir="ltr">(tel:<%= safePreviewTel %>)</span>
+							</a>
+						</div>
+					</section>
+
+					<div class="adm-form-footer">
+						<a href="/" target="_blank" rel="noopener noreferrer" class="adm-btn">
+							<span>Preview Homepage</span>
+							<%- icons.externalLink %>
+						</a>
+						<button type="submit" class="adm-btn is-primary" data-loading-text="Saving…">
+							Save Homepage
+						</button>
+					</div>
+				</form>
+			</main>
+		</div>
 	</body>
 </html>
