@@ -54,11 +54,16 @@
 				</div>
 				<div class="pub-footer-meta">
 					<span>&copy; <%= currentYear %> Gambrinus</span>
+					<a class="pub-footer-a11y-link" href="<%= accessibilityHref %>">
+						<%- icons.accessibility %>
+						<span><%= ui.a11y.statementLink %></span>
+					</a>
 					<span class="pub-tel-value" dir="ltr"><%= telDisplay %></span>
 				</div>
 			</div>
 		</footer>
 	</div>
 </div>
+<%- include('a11y_widget') %>
 </body>
 </html>

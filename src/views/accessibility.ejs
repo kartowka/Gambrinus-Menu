@@ -1,0 +1,41 @@
+<%- include('partials/public_head') %>
+<%- include('partials/public_header') %>
+
+<main class="pub-main pub-a11y-main" id="main-content" tabindex="-1">
+	<article class="pub-panel pub-a11y-article">
+		<header class="pub-a11y-header">
+			<p class="pub-a11y-eyebrow"><%= ui.a11y.statementSubtitle %></p>
+			<h1 class="pub-a11y-title"><%= ui.a11y.statementHeading %></h1>
+			<p class="pub-a11y-updated"><%= ui.a11y.statementUpdated %></p>
+		</header>
+
+		<% ui.a11y.sections.forEach((section) => { %>
+		<section class="pub-a11y-section">
+			<h2 class="pub-a11y-section-heading"><%= section.heading %></h2>
+			<% if (Array.isArray(section.paragraphs)) { %>
+				<% section.paragraphs.forEach((text) => { %>
+				<p class="pub-a11y-text"><%= text %></p>
+				<% }) %>
+			<% } %>
+			<% if (Array.isArray(section.bullets)) { %>
+			<ul class="pub-a11y-list">
+				<% section.bullets.forEach((item) => { %>
+				<li><%= item %></li>
+				<% }) %>
+			</ul>
+			<% } %>
+		</section>
+		<% }) %>
+
+		<div class="pub-a11y-nav-row">
+			<a class="pub-cta-btn is-primary" href="<%= menuHref %>">
+				<span><%= ui.a11y.backToMenu %></span>
+			</a>
+			<a class="pub-cta-btn" href="<%= homeHref %>">
+				<span><%= ui.a11y.backToHome %></span>
+			</a>
+		</div>
+	</article>
+</main>
+
+<%- include('partials/public_footer') %>

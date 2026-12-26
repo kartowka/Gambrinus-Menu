@@ -1,7 +1,253 @@
 ;(function () {
 	'use strict'
 
-	function init() {
+	const A11Y_STORAGE_KEY = 'gambrinus_a11y_v1'
+	const FONT_STEPS = [100, 115, 130, 145]
+	const A11Y_CLASS_MAP = {
+		highContrast: 'a11y-contrast-high',
+		lightMode: 'a11y-contrast-light',
+		grayscale: 'a11y-grayscale',
+		highlightLinks: 'a11y-links',
+		readableFont: 'a11y-readable-font',
+		stopAnimations: 'a11y-no-motion',
+		bigCursor: 'a11y-big-cursor',
+	}
+
+	function createDefaultA11yState() {
+		return {
+			fontStep: 0,
+			highContrast: false,
+			lightMode: false,
+			grayscale: false,
+			highlightLinks: false,
+			readableFont: false,
+			stopAnimations: false,
+			bigCursor: false,
+		}
+	}
+
+	function loadA11yState() {
+		const fallback = createDefaultA11yState()
+		try {
+			const raw = window.localStorage.getItem(A11Y_STORAGE_KEY)
+			if (!raw) return fallback
+			const parsed = JSON.parse(raw)
+			if (!parsed || typeof parsed !== 'object') return fallback
+			const step = Number(parsed.fontStep)
+			if (Number.isInteger(step) && step >= 0 && step < FONT_STEPS.length) {
+				fallback.fontStep = step
+			}
+			for (const key of Object.keys(A11Y_CLASS_MAP)) {
+				fallback[key] = Boolean(parsed[key])
+			}
+			if (fallback.highContrast && fallback.lightMode) {
+				fallback.lightMode = false
+			}
+			return fallback
+		} catch (_e) {
+			return fallback
+		}
+	}
+
+	function saveA11yState(state) {
+		try {
+			const active = isAnyA11yActive(state)
+			if (!active) {
+				window.localStorage.removeItem(A11Y_STORAGE_KEY)
+			} else {
+				window.localStorage.setItem(A11Y_STORAGE_KEY, JSON.stringify(state))
+			}
+		} catch (_e) {
+			// Ignore storage errors (private browsing / restricted storage)
+		}
+	}
+
+	function isAnyA11yActive(state) {
+		if (state.fontStep > 0) return true
+		return Object.keys(A11Y_CLASS_MAP).some((k) => Boolean(state[k]))
+	}
+
+	function applyA11yClasses(state) {
+		const html = document.documentElement
+		for (const pct of FONT_STEPS) {
+			if (pct !== 100) {
+				html.classList.remove('a11y-font-' + pct)
+			}
+		}
+		const targetPct = FONT_STEPS[state.fontStep] || 100
+		if (targetPct !== 100) {
+			html.classList.add('a11y-font-' + targetPct)
+		}
+		for (const [key, className] of Object.entries(A11Y_CLASS_MAP)) {
+			html.classList.toggle(className, Boolean(state[key]))
+		}
+	}
+
+	function initAccessibility() {
+		let state = loadA11yState()
+		applyA11yClasses(state)
+
+		const trigger = document.querySelector('[data-a11y-toggle]')
+		const panel = document.querySelector('[data-a11y-panel]')
+		const backdrop = document.querySelector('[data-a11y-backdrop]')
+		if (!trigger || !panel || !backdrop) return
+
+		const closeBtn = panel.querySelector('[data-a11y-close]')
+		const titleEl = panel.querySelector('#a11y-dialog-title')
+		const fontDownBtn = panel.querySelector('[data-a11y-font="down"]')
+		const fontUpBtn = panel.querySelector('[data-a11y-font="up"]')
+		const fontValueEl = panel.querySelector('[data-a11y-font-value]')
+		const resetBtn = panel.querySelector('[data-a11y-reset]')
+		const statusEl = panel.querySelector('[data-a11y-status]')
+		const activeDot = trigger.querySelector('[data-a11y-active-dot]')
+		const optionBtns = [...panel.querySelectorAll('[data-a11y-option]')]
+
+		function announce(msg) {
+			if (!statusEl || !msg) return
+			statusEl.textContent = ''
+			window.setTimeout(() => {
+				statusEl.textContent = msg
+			}, 20)
+		}
+
+		function syncUI() {
+			applyA11yClasses(state)
+			saveA11yState(state)
+			const pct = FONT_STEPS[state.fontStep] || 100
+			if (fontValueEl) fontValueEl.textContent = pct + '%'
+			if (fontDownBtn) fontDownBtn.disabled = state.fontStep <= 0
+			if (fontUpBtn) fontUpBtn.disabled = state.fontStep >= FONT_STEPS.length - 1
+			for (const btn of optionBtns) {
+				const key = btn.dataset.a11yOption
+				if (key && Object.prototype.hasOwnProperty.call(A11Y_CLASS_MAP, key)) {
+					btn.setAttribute('aria-pressed', String(Boolean(state[key])))
+				}
+			}
+			if (activeDot) {
+				activeDot.hidden = !isAnyA11yActive(state)
+			}
+		}
+
+		function getFocusable() {
+			return [
+				...panel.querySelectorAll(
+					'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+				),
+			].filter((el) => !el.hidden)
+		}
+
+		function openDrawer() {
+			panel.hidden = false
+			backdrop.hidden = false
+			trigger.setAttribute('aria-expanded', 'true')
+			if (titleEl && typeof titleEl.focus === 'function') {
+				titleEl.focus()
+			} else if (closeBtn) {
+				closeBtn.focus()
+			}
+		}
+
+		function closeDrawer(restoreFocus) {
+			if (panel.hidden) return
+			panel.hidden = true
+			backdrop.hidden = true
+			trigger.setAttribute('aria-expanded', 'false')
+			if (restoreFocus && typeof trigger.focus === 'function') {
+				trigger.focus()
+			}
+		}
+
+		trigger.addEventListener('click', () => {
+			if (panel.hidden) {
+				openDrawer()
+			} else {
+				closeDrawer(true)
+			}
+		})
+
+		if (closeBtn) {
+			closeBtn.addEventListener('click', () => closeDrawer(true))
+		}
+
+		backdrop.addEventListener('click', () => closeDrawer(true))
+
+		if (fontDownBtn) {
+			fontDownBtn.addEventListener('click', () => {
+				if (state.fontStep > 0) {
+					state.fontStep -= 1
+					syncUI()
+				}
+			})
+		}
+
+		if (fontUpBtn) {
+			fontUpBtn.addEventListener('click', () => {
+				if (state.fontStep < FONT_STEPS.length - 1) {
+					state.fontStep += 1
+					syncUI()
+				}
+			})
+		}
+
+		for (const btn of optionBtns) {
+			btn.addEventListener('click', () => {
+				const key = btn.dataset.a11yOption
+				if (!key || !Object.prototype.hasOwnProperty.call(A11Y_CLASS_MAP, key)) {
+					return
+				}
+				state[key] = !state[key]
+				if (key === 'highContrast' && state.highContrast) {
+					state.lightMode = false
+				} else if (key === 'lightMode' && state.lightMode) {
+					state.highContrast = false
+				}
+				syncUI()
+			})
+		}
+
+		if (resetBtn) {
+			resetBtn.addEventListener('click', () => {
+				state = createDefaultA11yState()
+				syncUI()
+				announce(panel.dataset.resetMsg || '')
+			})
+		}
+
+		document.addEventListener('keydown', (e) => {
+			if (e.altKey && (e.key === 'a' || e.key === 'A')) {
+				e.preventDefault()
+				if (panel.hidden) {
+					openDrawer()
+				} else {
+					closeDrawer(true)
+				}
+				return
+			}
+			if (panel.hidden) return
+			if (e.key === 'Escape') {
+				e.preventDefault()
+				closeDrawer(true)
+				return
+			}
+			if (e.key === 'Tab') {
+				const focusable = getFocusable()
+				if (focusable.length === 0) return
+				const first = focusable[0]
+				const last = focusable[focusable.length - 1]
+				if (e.shiftKey && (document.activeElement === first || document.activeElement === titleEl)) {
+					e.preventDefault()
+					last.focus()
+				} else if (!e.shiftKey && document.activeElement === last) {
+					e.preventDefault()
+					first.focus()
+				}
+			}
+		})
+
+		syncUI()
+	}
+
+	function initMenu() {
 		const root = document.querySelector('[data-menu-root]')
 		if (!root) return
 
@@ -137,6 +383,11 @@
 		}
 
 		apply()
+	}
+
+	function init() {
+		initAccessibility()
+		initMenu()
 	}
 
 	if (document.readyState === 'loading') {

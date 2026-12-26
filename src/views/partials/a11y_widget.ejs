@@ -1,0 +1,98 @@
+<button
+	type="button"
+	class="a11y-fab"
+	data-a11y-toggle
+	aria-haspopup="dialog"
+	aria-expanded="false"
+	aria-controls="a11y-drawer"
+	aria-label="<%= ui.a11y.openButton %>"
+	title="<%= ui.a11y.openButton %>"
+>
+	<%- icons.accessibility %>
+	<span class="a11y-fab-label"><%= ui.a11y.buttonShort %></span>
+	<span class="a11y-fab-dot" data-a11y-active-dot hidden aria-hidden="true"></span>
+</button>
+
+<div class="a11y-backdrop" data-a11y-backdrop hidden></div>
+
+<aside
+	id="a11y-drawer"
+	class="a11y-drawer"
+	role="dialog"
+	aria-modal="true"
+	aria-labelledby="a11y-dialog-title"
+	data-a11y-panel
+	data-reset-msg="<%= ui.a11y.resetAnnouncement %>"
+	hidden
+>
+	<div class="a11y-drawer-header">
+		<div class="a11y-drawer-title-wrap">
+			<%- icons.accessibility %>
+			<h2 class="a11y-drawer-title" id="a11y-dialog-title" tabindex="-1"><%= ui.a11y.dialogTitle %></h2>
+		</div>
+		<button
+			type="button"
+			class="a11y-close-btn"
+			data-a11y-close
+			aria-label="<%= ui.a11y.closeLabel %>"
+		>
+			<%- icons.close %>
+		</button>
+	</div>
+
+	<div class="a11y-drawer-body">
+		<div class="a11y-size-card" role="group" aria-label="<%= ui.a11y.textSizeLabel %>">
+			<span class="a11y-size-label"><%= ui.a11y.textSizeLabel %></span>
+			<div class="a11y-size-controls" dir="ltr">
+				<button
+					type="button"
+					class="a11y-size-btn"
+					data-a11y-font="down"
+					aria-label="<%= ui.a11y.textDecrease %>"
+				>A-</button>
+				<span class="a11y-size-value" data-a11y-font-value aria-live="polite">100%</span>
+				<button
+					type="button"
+					class="a11y-size-btn"
+					data-a11y-font="up"
+					aria-label="<%= ui.a11y.textIncrease %>"
+				>A+</button>
+			</div>
+		</div>
+
+		<div class="a11y-toggle-grid">
+			<button type="button" class="a11y-toggle-btn" data-a11y-option="highContrast" aria-pressed="false">
+				<span><%= ui.a11y.highContrast %></span>
+			</button>
+			<button type="button" class="a11y-toggle-btn" data-a11y-option="lightMode" aria-pressed="false">
+				<span><%= ui.a11y.lightMode %></span>
+			</button>
+			<button type="button" class="a11y-toggle-btn" data-a11y-option="grayscale" aria-pressed="false">
+				<span><%= ui.a11y.grayscale %></span>
+			</button>
+			<button type="button" class="a11y-toggle-btn" data-a11y-option="highlightLinks" aria-pressed="false">
+				<span><%= ui.a11y.highlightLinks %></span>
+			</button>
+			<button type="button" class="a11y-toggle-btn" data-a11y-option="readableFont" aria-pressed="false">
+				<span><%= ui.a11y.readableFont %></span>
+			</button>
+			<button type="button" class="a11y-toggle-btn" data-a11y-option="stopAnimations" aria-pressed="false">
+				<span><%= ui.a11y.stopAnimations %></span>
+			</button>
+			<button type="button" class="a11y-toggle-btn is-full" data-a11y-option="bigCursor" aria-pressed="false">
+				<span><%= ui.a11y.bigCursor %></span>
+			</button>
+		</div>
+	</div>
+
+	<div class="a11y-drawer-footer">
+		<button type="button" class="a11y-reset-btn" data-a11y-reset>
+			<%- icons.reset %>
+			<span><%= ui.a11y.resetAll %></span>
+		</button>
+		<a class="a11y-statement-link" href="<%= accessibilityHref %>">
+			<span><%= ui.a11y.statementLink %></span>
+		</a>
+	</div>
+	<p class="a11y-sr-only" role="status" aria-live="polite" data-a11y-status></p>
+</aside>

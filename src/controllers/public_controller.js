@@ -40,6 +40,20 @@ function buildFilterQuerySuffix(cat, rec) {
 	return str ? `?${str}` : ''
 }
 
+function buildAccessibilityHref(lang) {
+	return lang === 'he' ? '/accessibility' : `/accessibility?lang=${lang}`
+}
+
+function buildHomeHref(lang) {
+	return lang === 'he' ? '/' : `/?lang=${lang}`
+}
+
+function buildMenuHref(lang) {
+	if (lang === 'en') return '/menu-english'
+	if (lang === 'ru') return '/menu-russian'
+	return '/menu-hebrew'
+}
+
 function createPublicController({ repo }) {
 	const renderHomepage = asyncHandler(async (req, res) => {
 		const lang = resolveLang(req.query && req.query.lang, 'he')
@@ -76,6 +90,7 @@ function createPublicController({ repo }) {
 			telDisplay,
 			safeTelHref,
 			directionsUrl: DEFAULT_CONTACT.directionsUrl,
+			accessibilityHref: buildAccessibilityHref(lang),
 			currentYear: new Date().getFullYear(),
 			isHomepage: true,
 			langLinks: {
@@ -87,6 +102,50 @@ function createPublicController({ repo }) {
 				he: '/',
 				en: '/?lang=en',
 				ru: '/?lang=ru',
+			},
+		})
+	})
+
+	const renderAccessibility = asyncHandler(async (req, res) => {
+		const lang = resolveLang(req.query && req.query.lang, 'he')
+		const ui = UI[lang]
+		const homepage = await repo.getHomepage()
+		const contact = homepage.contact || DEFAULT_CONTACT
+		const safeTelHref = sanitizeTelHref(contact.tel, DEFAULT_CONTACT.tel)
+		const telDisplay =
+			(typeof contact.telDisplay === 'string' && contact.telDisplay.trim()) ||
+			DEFAULT_CONTACT.telDisplay
+		const customHours = cleanDescriptionLines(contact.hours)
+		const hoursLines = customHours.length > 0 ? customHours : ui.hoursLines
+
+		res.render('accessibility', {
+			lang,
+			dir: ui.dir,
+			ui,
+			pageTitle: ui.a11y.statementPageTitle,
+			icons: ICONS,
+			homepage,
+			contact,
+			contactDetails: [],
+			hoursLines,
+			showHoursColumn: true,
+			telDisplay,
+			safeTelHref,
+			directionsUrl: DEFAULT_CONTACT.directionsUrl,
+			accessibilityHref: buildAccessibilityHref(lang),
+			homeHref: buildHomeHref(lang),
+			menuHref: buildMenuHref(lang),
+			currentYear: new Date().getFullYear(),
+			isHomepage: false,
+			langLinks: {
+				he: '/accessibility',
+				en: '/accessibility?lang=en',
+				ru: '/accessibility?lang=ru',
+			},
+			langBaseLinks: {
+				he: '/accessibility',
+				en: '/accessibility?lang=en',
+				ru: '/accessibility?lang=ru',
 			},
 		})
 	})
@@ -129,6 +188,7 @@ function createPublicController({ repo }) {
 				telDisplay,
 				safeTelHref,
 				directionsUrl: DEFAULT_CONTACT.directionsUrl,
+				accessibilityHref: buildAccessibilityHref(lang),
 				initialCat,
 				initialRec,
 				currentYear: new Date().getFullYear(),
@@ -156,6 +216,7 @@ function createPublicController({ repo }) {
 
 	return {
 		renderHomepage,
+		renderAccessibility,
 		renderMenu,
 	}
 }

@@ -11,6 +11,7 @@ function createPublicRoutes({ repo }) {
 	const controller = createPublicController({ repo })
 
 	router.get('/', noCacheHtml, controller.renderHomepage)
+	router.get('/accessibility', noCacheHtml, controller.renderAccessibility)
 	router.get('/menu-hebrew', noCacheHtml, controller.renderMenu('he'))
 	router.get('/menu-english', noCacheHtml, controller.renderMenu('en'))
 	router.get('/menu-russian', noCacheHtml, controller.renderMenu('ru'))

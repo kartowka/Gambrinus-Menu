@@ -500,6 +500,43 @@ describe('HTTP Integration: Public routes, trilingual rendering, XSS, and empty 
 			await emptyCtx.close()
 		}
 	})
+
+	it('renders built-in accessibility toolbar on all public pages and serves trilingual IS 5568 /accessibility statement', async () => {
+		const pageCases = [
+			{ path: '/', langAttr: 'lang="he" dir="rtl"', statementHref: 'href="/accessibility"', buttonLabel: 'תפריט נגישות' },
+			{ path: '/menu-hebrew', langAttr: 'lang="he" dir="rtl"', statementHref: 'href="/accessibility"', buttonLabel: 'תפריט נגישות' },
+			{ path: '/menu-english', langAttr: 'lang="en" dir="ltr"', statementHref: 'href="/accessibility?lang=en"', buttonLabel: 'Accessibility menu' },
+			{ path: '/menu-russian', langAttr: 'lang="ru" dir="ltr"', statementHref: 'href="/accessibility?lang=ru"', buttonLabel: 'Меню доступности' },
+		]
+		for (const c of pageCases) {
+			const res = await fetch(`${ctx.baseUrl}${c.path}`)
+			assert.equal(res.status, 200, `Expected 200 on ${c.path}`)
+			const html = await res.text()
+			assert.ok(html.includes(c.langAttr))
+			assert.ok(html.includes('data-a11y-toggle'), `Missing a11y trigger on ${c.path}`)
+			assert.ok(html.includes('id="a11y-drawer"'), `Missing a11y drawer on ${c.path}`)
+			assert.ok(html.includes(c.buttonLabel), `Missing localized a11y label on ${c.path}`)
+			assert.ok(html.includes(c.statementHref), `Missing localized statement link on ${c.path}`)
+			assertNoInlineScripts(html, c.path)
+		}
+
+		const statementCases = [
+			{ path: '/accessibility', langAttr: 'lang="he" dir="rtl"', heading: 'הצהרת נגישות', standard: '5568' },
+			{ path: '/accessibility?lang=en', langAttr: 'lang="en" dir="ltr"', heading: 'Accessibility Statement', standard: 'IS 5568' },
+			{ path: '/accessibility?lang=ru', langAttr: 'lang="ru" dir="ltr"', heading: 'Заявление о доступности', standard: 'IS 5568' },
+		]
+		for (const s of statementCases) {
+			const res = await fetch(`${ctx.baseUrl}${s.path}`)
+			assert.equal(res.status, 200, `Expected 200 on ${s.path}`)
+			assert.equal(res.headers.get('cache-control'), 'no-cache')
+			const html = await res.text()
+			assert.ok(html.includes(s.langAttr))
+			assert.ok(html.includes(s.heading))
+			assert.ok(html.includes(s.standard))
+			assert.ok(html.includes('data-a11y-toggle'))
+			assertNoInlineScripts(html, s.path)
+		}
+	})
 })
 
 describe('HTTP Integration: Security boundaries, headers, static isolation, JWT, CSRF, rate limiting, and 500 redaction', () => {
