@@ -1,5 +1,6 @@
 const { CATEGORY_ID_SET, DEFAULT_CONTACT } = require('./i18n')
 const { deriveTelShow } = require('./menu_helpers')
+const { OUT_OF_STOCK_PATTERN } = require('./schema_normalizer')
 
 const OBJECT_ID_REGEX = /^[a-fA-F0-9]{24}$/
 const SAFE_TEL_REGEX = /^[0-9+\- ()]{5,25}$/
@@ -178,9 +179,14 @@ function validateDishInput(body) {
 		}
 	}
 
+	const available = parseBooleanField(safeBody.available, true)
+	const recommended = parseBooleanField(safeBody.recommended, false)
+
 	let price = ''
+	let priceTypeError = false
 	if (safeBody.price !== undefined && safeBody.price !== null) {
 		if (typeof safeBody.price !== 'string') {
+			priceTypeError = true
 			errors.push('Price must be a text value.')
 		} else {
 			price = safeBody.price.trim()
@@ -190,8 +196,21 @@ function validateDishInput(body) {
 		}
 	}
 
-	const available = parseBooleanField(safeBody.available, true)
-	const recommended = parseBooleanField(safeBody.recommended, false)
+	if (!priceTypeError) {
+		if (available) {
+			if (!price) {
+				errors.push(
+					'Please enter a valid price or mark the dish out of stock.'
+				)
+			} else if (OUT_OF_STOCK_PATTERN.test(price)) {
+				errors.push(
+					'Use the Available (In Stock) toggle instead of typing out-of-stock text in Price.'
+				)
+			}
+		} else if (OUT_OF_STOCK_PATTERN.test(price)) {
+			price = ''
+		}
+	}
 
 	let sortOrder = 0
 	if (

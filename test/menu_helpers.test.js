@@ -7,6 +7,7 @@ const {
 	isQuotedCocktailTitle,
 	getItemName,
 	getItemDescriptions,
+	compareItems,
 	groupItemsByCategory,
 	computeMenuStats,
 	deriveTelShow,
@@ -95,9 +96,12 @@ describe('menu_helpers.getItemName & getItemDescriptions', () => {
 })
 
 describe('menu_helpers.deriveTelShow', () => {
-	it('formats Israeli +972 landline and mobile numbers cleanly', () => {
+	it('formats Israeli +972 landline and mobile numbers cleanly (including trunk-zero and unhyphenated variants)', () => {
+		assert.equal(deriveTelShow('+97288655719'), '08-8655719')
+		assert.equal(deriveTelShow('+972 (08) 865-5719'), '08-8655719')
 		assert.equal(deriveTelShow('+972-8-8655719'), '08-8655719')
 		assert.equal(deriveTelShow('+972 8 8655719'), '08-8655719')
+		assert.equal(deriveTelShow('+972-050-123-4567'), '050-1234567')
 		assert.equal(deriveTelShow('+972-50-1234567'), '050-1234567')
 		assert.equal(deriveTelShow('972501234567'), '050-1234567')
 		assert.equal(deriveTelShow('08-8655719'), '08-8655719')
@@ -171,6 +175,9 @@ describe('menu_helpers.groupItemsByCategory & computeMenuStats', () => {
 			startersGroup.items.map((item) => item.id),
 			['4']
 		)
+
+		assert.ok(compareItems(sampleItems[2], sampleItems[1]) < 0)
+		assert.ok(compareItems(sampleItems[1], sampleItems[0]) < 0)
 	})
 
 	it('computes accurate total, recommended, outOfStock, available, and per-category stats', () => {

@@ -1,6 +1,7 @@
 const asyncHandler = require('../lib/async_handler')
 const { CATEGORIES, ICONS } = require('../lib/i18n')
 const {
+	compareItems,
 	computeMenuStats,
 	formatPrice,
 	getItemName,
@@ -30,31 +31,6 @@ const CATEGORY_LABEL_MAP = new Map(
 
 function getCategoryLabel(categoryId) {
 	return CATEGORY_LABEL_MAP.get(categoryId) || 'Uncategorized'
-}
-
-function sortAdminItems(items) {
-	return items.slice().sort((a, b) => {
-		const orderA = CATEGORY_ORDER_MAP.has(a.category)
-			? CATEGORY_ORDER_MAP.get(a.category)
-			: CATEGORIES.length
-		const orderB = CATEGORY_ORDER_MAP.has(b.category)
-			? CATEGORY_ORDER_MAP.get(b.category)
-			: CATEGORIES.length
-		if (orderA !== orderB) {
-			return orderA - orderB
-		}
-		const sortA = Number.isFinite(Number(a.sortOrder)) ? Number(a.sortOrder) : 0
-		const sortB = Number.isFinite(Number(b.sortOrder)) ? Number(b.sortOrder) : 0
-		if (sortA !== sortB) {
-			return sortA - sortB
-		}
-		const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0
-		const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0
-		if (Number.isFinite(timeA) && Number.isFinite(timeB) && timeA !== timeB) {
-			return timeA - timeB
-		}
-		return 0
-	})
 }
 
 function createEmptyDishDraft() {
@@ -167,12 +143,22 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 
 	const renderProductsList = asyncHandler(async (req, res) => {
 		const rawItems = await repo.listPrices()
-		const items = sortAdminItems(rawItems)
+		const items = rawItems.slice().sort((a, b) => {
+			const orderA = CATEGORY_ORDER_MAP.has(a.category)
+				? CATEGORY_ORDER_MAP.get(a.category)
+				: CATEGORIES.length
+			const orderB = CATEGORY_ORDER_MAP.has(b.category)
+				? CATEGORY_ORDER_MAP.get(b.category)
+				: CATEGORIES.length
+			if (orderA !== orderB) {
+				return orderA - orderB
+			}
+			return compareItems(a, b)
+		})
 		const stats = computeMenuStats(items)
 		res.render('edit_products', {
 			user: req.user.username,
 			items,
-			pr: items,
 			stats,
 			categories: CATEGORIES,
 			getCategoryLabel,
@@ -272,7 +258,6 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 		return res.render('edit_product', {
 			user: req.user.username,
 			item,
-			pr: item,
 			errors: [],
 			categories: CATEGORIES,
 			icons: ICONS,
@@ -309,7 +294,6 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 			return res.status(400).render('edit_product', {
 				user: req.user.username,
 				item: { ...result.value, id: existing.id, _id: existing.id },
-				pr: { ...result.value, id: existing.id, _id: existing.id },
 				errors: result.errors,
 				categories: CATEGORIES,
 				icons: ICONS,

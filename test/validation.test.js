@@ -179,6 +179,7 @@ describe('validation.validateDishInput', () => {
 	it('enforces field length/line caps, clamps sortOrder, and rejects NoSQL objects', () => {
 		const clampedHigh = validateDishInput({
 			category: 'fish',
+			price: '95',
 			he_name: 'דניס',
 			sortOrder: '50000',
 		})
@@ -187,6 +188,7 @@ describe('validation.validateDishInput', () => {
 
 		const clampedLow = validateDishInput({
 			category: 'fish',
+			price: '95',
 			he_name: 'דניס',
 			sortOrder: '-50000',
 		})
@@ -217,6 +219,66 @@ describe('validation.validateDishInput', () => {
 		})
 		assert.equal(injected.ok, false)
 		assert.ok(injected.errors.length >= 4)
+	})
+
+	it('requires a valid non-OOS price when available, and allows blank price when out of stock', () => {
+		const emptyInStock = validateDishInput({
+			category: 'starters',
+			price: '   ',
+			available: 'true',
+			he_name: 'סלט ירוק',
+		})
+		assert.equal(emptyInStock.ok, false)
+		assert.ok(
+			emptyInStock.errors.includes(
+				'Please enter a valid price or mark the dish out of stock.'
+			)
+		)
+
+		const missingPriceDefaultInStock = validateDishInput({
+			category: 'starters',
+			he_name: 'סלט ירוק',
+		})
+		assert.equal(missingPriceDefaultInStock.ok, false)
+		assert.ok(
+			missingPriceDefaultInStock.errors.includes(
+				'Please enter a valid price or mark the dish out of stock.'
+			)
+		)
+
+		for (const legacyOos of ['out of stock', 'אזל', 'אזל מהמלאי', 'Нет в наличии']) {
+			const oosWhileAvailable = validateDishInput({
+				category: 'meat',
+				price: legacyOos,
+				available: 'true',
+				he_name: 'אנטריקוט',
+			})
+			assert.equal(oosWhileAvailable.ok, false)
+			assert.ok(
+				oosWhileAvailable.errors.some((msg) => /Available \(In Stock\) toggle/i.test(msg)),
+				`Expected toggle guidance error for legacy OOS price "${legacyOos}"`
+			)
+		}
+
+		const emptyOutOfStock = validateDishInput({
+			category: 'starters',
+			price: '',
+			available: 'false',
+			he_name: 'סלט ירוק',
+		})
+		assert.equal(emptyOutOfStock.ok, true)
+		assert.equal(emptyOutOfStock.value.available, false)
+		assert.equal(emptyOutOfStock.value.price, '')
+
+		const legacyTextOutOfStock = validateDishInput({
+			category: 'starters',
+			price: 'out of stock',
+			available: 'false',
+			he_name: 'סלט ירוק',
+		})
+		assert.equal(legacyTextOutOfStock.ok, true)
+		assert.equal(legacyTextOutOfStock.value.available, false)
+		assert.equal(legacyTextOutOfStock.value.price, '')
 	})
 })
 

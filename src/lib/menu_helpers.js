@@ -189,21 +189,15 @@ function deriveTelShow(tel) {
 	if (!trimmed) {
 		return ''
 	}
-	const normalized = trimmed.replace(/[\s()]+/g, '-')
-	const ilMatch = normalized.match(/^(?:\+?972)-?0?(\d{1,2})-?(\d{6,8})$/)
-	if (ilMatch) {
-		return `0${ilMatch[1]}-${ilMatch[2]}`
-	}
-	const digitsOnly = trimmed.replace(/\D/g, '')
-	if (digitsOnly.startsWith('972') && digitsOnly.length >= 11 && digitsOnly.length <= 12) {
-		const local = digitsOnly.slice(3)
-		if (local.length === 8) {
+	if (/^\+?972/.test(trimmed)) {
+		const digitsOnly = trimmed.replace(/\D/g, '')
+		const local = digitsOnly.slice(3).replace(/^0/, '')
+		if (local.length === 8 && local[0] !== '0') {
 			return `0${local[0]}-${local.slice(1)}`
 		}
-		if (local.length === 9) {
+		if (local.length === 9 && local[0] !== '0') {
 			return `0${local.slice(0, 2)}-${local.slice(2)}`
 		}
-		return `0${local}`
 	}
 	return trimmed
 }
@@ -216,6 +210,7 @@ module.exports = {
 	isQuotedCocktailTitle,
 	getItemName,
 	getItemDescriptions,
+	compareItems,
 	groupItemsByCategory,
 	computeMenuStats,
 	deriveTelShow,

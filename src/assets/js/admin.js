@@ -29,7 +29,11 @@
 		const dismiss = e.target.closest('[data-dismiss-alert]')
 		if (dismiss) {
 			const box = dismiss.closest('.adm-alert')
-			if (box) box.remove()
+			if (box) {
+				const wrap = box.closest('.adm-flash-wrap')
+				box.remove()
+				if (wrap && !$('.adm-alert', wrap)) wrap.remove()
+			}
 			return
 		}
 		const addBtn = e.target.closest('[data-add-line]')
@@ -175,6 +179,8 @@
 		const form = $('#delete-dialog-form')
 		const idInput = $('#delete-dialog-id')
 		const cancel = $('#delete-dialog-cancel')
+		const confirmBtn = $('#delete-dialog-confirm')
+		const defaultConfirmText = confirmBtn ? confirmBtn.textContent : ''
 		let lastBtn = null
 		document.addEventListener('click', (e) => {
 			const btn = e.target.closest('[data-delete-trigger]')
@@ -186,6 +192,11 @@
 			if (form) {
 				form.action = `/edit_products/${encodeURIComponent(id)}/delete`
 				delete form.dataset.submitting
+			}
+			if (confirmBtn) {
+				confirmBtn.disabled = false
+				confirmBtn.removeAttribute('aria-busy')
+				if (defaultConfirmText) confirmBtn.textContent = defaultConfirmText
 			}
 			if (dialog.showModal) dialog.showModal()
 			else dialog.setAttribute('open', '')

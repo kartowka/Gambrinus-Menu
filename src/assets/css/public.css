@@ -891,7 +891,7 @@ textarea {
 
 @media (min-width: 1024px) {
 	.pub-cat-scroll {
-		justify-content: center;
+		justify-content: safe center;
 	}
 }
 

@@ -1023,6 +1023,84 @@ describe('HTTP Integration: Security boundaries, headers, static isolation, JWT,
 		})
 		assert.equal(addRes.status, 403)
 	})
+
+	it('fails closed (403) when a user document has a missing or non-string role', async () => {
+		const [rolelessHash, malformedRoleHash] = await Promise.all([
+			hashPassword('RolelessPass123!'),
+			hashPassword('MalformedRole123!'),
+		])
+		const repo = createMemoryRepository({
+			prices: [],
+			homepage: buildLegacyHomepage(),
+			users: [
+				{
+					_id: '65f000000000000000000911',
+					username: 'roleless',
+					password: rolelessHash,
+					tokenVersion: 0,
+				},
+				{
+					_id: '65f000000000000000000912',
+					username: 'badrole',
+					password: malformedRoleHash,
+					role: ['admin'],
+					tokenVersion: 0,
+				},
+			],
+		})
+		const normalizedRoleless = await repo.findUserByUsername('roleless')
+		const normalizedBadRole = await repo.findUserByUsername('badrole')
+		assert.equal(normalizedRoleless.role, '')
+		assert.equal(normalizedBadRole.role, '')
+
+		const app = createApp({
+			repo,
+			jwtSecret: TEST_JWT_SECRET,
+			isProd: false,
+			trustProxy: 1,
+		})
+		const srv = await startTestServer(app)
+		try {
+			for (const [username, password] of [
+				['roleless', 'RolelessPass123!'],
+				['badrole', 'MalformedRole123!'],
+			]) {
+				const jar = new CookieJar()
+				const login = await loginAs(srv.baseUrl, jar, username, password)
+				assert.equal(login.res.status, 302)
+
+				const { res: dashRes } = await fetchWithJar(srv.baseUrl, jar, '/admin')
+				assert.equal(
+					dashRes.status,
+					403,
+					`Expected 403 on GET /admin for ${username}`
+				)
+
+				const { res: addRes } = await fetchWithJar(
+					srv.baseUrl,
+					jar,
+					'/add_product',
+					{
+						method: 'POST',
+						headers: { 'content-type': 'application/x-www-form-urlencoded' },
+						body: encodeFormFields([
+							['_csrf', jar.get('_csrf') || ''],
+							['category', 'starters'],
+							['price', '30'],
+							['he_name', 'Denied'],
+						]),
+					}
+				)
+				assert.equal(
+					addRes.status,
+					403,
+					`Expected 403 on POST /add_product for ${username}`
+				)
+			}
+		} finally {
+			await srv.close()
+		}
+	})
 })
 
 describe('HTTP Integration: Full authenticated Admin CRUD lifecycle', () => {

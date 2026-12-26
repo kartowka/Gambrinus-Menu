@@ -39,7 +39,7 @@ function normalizeUserDoc(raw) {
 		_id: id,
 		username: typeof raw.username === 'string' ? raw.username : '',
 		password: typeof raw.password === 'string' ? raw.password : '',
-		role: typeof raw.role === 'string' ? raw.role : 'admin',
+		role: typeof raw.role === 'string' ? raw.role : '',
 		tokenVersion: Number.isInteger(raw.tokenVersion) ? raw.tokenVersion : 0,
 	}
 }
