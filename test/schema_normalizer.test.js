@@ -175,6 +175,7 @@ describe('schema_normalizer.normalizeHomepageDoc', () => {
 		assert.deepEqual(normalized.contact, {
 			tel: '+972-8-8655719',
 			telDisplay: '08-8655719',
+			hours: [],
 			details: ['שדרות בני ברית'],
 		})
 	})
@@ -184,6 +185,7 @@ describe('schema_normalizer.normalizeHomepageDoc', () => {
 		assert.deepEqual(fromNull.announcements, { he: [], en: [], ru: [] })
 		assert.equal(fromNull.contact.tel, DEFAULT_CONTACT.tel)
 		assert.equal(fromNull.contact.telDisplay, DEFAULT_CONTACT.telDisplay)
+		assert.deepEqual(fromNull.contact.hours, [])
 		assert.deepEqual(fromNull.contact.details, [])
 
 		const fromEmpty = normalizeHomepageDoc({})
@@ -202,6 +204,7 @@ describe('schema_normalizer.normalizeHomepageDoc', () => {
 			contact: {
 				tel: '+972-8-8655719',
 				telDisplay: '08-8655719',
+				hours: ['שני – חמישי: 17:15 – 23:00'],
 				details: ['Ashdod'],
 			},
 			schemaVersion: 2,

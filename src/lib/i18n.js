@@ -5,7 +5,7 @@ const CATEGORIES = [
 	{
 		id: 'starters',
 		labels: {
-			he: 'מנות פתיחה',
+			he: 'חלבי',
 			en: 'Starters',
 			ru: 'Закуски',
 		},
@@ -94,7 +94,11 @@ const UI = Object.assign(Object.create(null), {
 		locationHeading: 'מיקום',
 		addressLines: ['שדרות בני ברית פינת מנחם בגין', 'אשדוד'],
 		hoursHeading: 'שעות פעילות',
-		hoursLines: ['שני – חמישי: 17:00 – 23:15', 'שישי – שבת: 12:00 – 23:15'],
+		hoursLines: [
+			'שני – חמישי: 17:15 – 23:00',
+			'שישי: 14:30 – 23:00',
+			'שבת: 12:30 – 23:00',
+		],
 		phoneHeading: 'טלפון',
 		callCta: 'התקשרו',
 		directionsCta: 'ניווט למסעדה',
@@ -109,7 +113,7 @@ const UI = Object.assign(Object.create(null), {
 			ru: 'RU',
 		},
 		categories: {
-			starters: 'מנות פתיחה',
+			starters: 'חלבי',
 			seafood: 'פירות ים',
 			fish: 'דגים',
 			meat: 'בשרים',
@@ -140,7 +144,11 @@ const UI = Object.assign(Object.create(null), {
 		locationHeading: 'Location',
 		addressLines: ['Bnei Brit Blvd & Menachem Begin', 'Ashdod'],
 		hoursHeading: 'Opening Hours',
-		hoursLines: ['Mon – Thu: 17:00 – 23:15', 'Fri – Sat: 12:00 – 23:15'],
+		hoursLines: [
+			'Mon – Thu: 17:15 – 23:00',
+			'Fri: 14:30 – 23:00',
+			'Sat: 12:30 – 23:00',
+		],
 		phoneHeading: 'Phone',
 		callCta: 'Call',
 		directionsCta: 'Directions',
@@ -186,7 +194,11 @@ const UI = Object.assign(Object.create(null), {
 		locationHeading: 'Адрес',
 		addressLines: ['Бульвар Бней Брит / Менахем Бегин', 'Ашдод'],
 		hoursHeading: 'Часы работы',
-		hoursLines: ['Пн – Чт: 17:00 – 23:15', 'Пт – Сб: 12:00 – 23:15'],
+		hoursLines: [
+			'Пн – Чт: 17:15 – 23:00',
+			'Пт: 14:30 – 23:00',
+			'Сб: 12:30 – 23:00',
+		],
 		phoneHeading: 'Телефон',
 		callCta: 'Позвонить',
 		directionsCta: 'Маршрут',

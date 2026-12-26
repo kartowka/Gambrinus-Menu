@@ -13,19 +13,21 @@
 				</div>
 				<% } %>
 				<% } %>
-				<div class="pub-footer-grid">
+				<div class="pub-footer-grid<%= typeof showHoursColumn !== 'undefined' && !showHoursColumn ? ' is-two-col' : '' %>">
 					<div class="pub-footer-col">
 						<h3 class="pub-footer-label"><%= ui.locationHeading %></h3>
 						<% ui.addressLines.forEach((line) => { %>
 						<p><%= line %></p>
 						<% }) %>
 					</div>
+					<% if (typeof showHoursColumn === 'undefined' || showHoursColumn) { %>
 					<div class="pub-footer-col">
 						<h3 class="pub-footer-label"><%= ui.hoursHeading %></h3>
-						<% ui.hoursLines.forEach((line) => { %>
+						<% (Array.isArray(hoursLines) && hoursLines.length > 0 ? hoursLines : ui.hoursLines).forEach((line) => { %>
 						<p><%= line %></p>
 						<% }) %>
 					</div>
+					<% } %>
 					<div class="pub-footer-col">
 						<h3 class="pub-footer-label"><%= ui.phoneHeading %></h3>
 						<p>

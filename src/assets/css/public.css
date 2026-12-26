@@ -7,7 +7,7 @@
 }
 
 :root {
-	--pub-bg-fallback: #0d0b0a;
+	--pub-bg-fallback: #000000;
 	--pub-surface: rgba(18, 16, 14, 0.88);
 	--pub-surface-solid: rgba(18, 16, 14, 0.95);
 	--pub-surface-elevated: rgba(26, 22, 19, 0.92);
@@ -113,34 +113,35 @@ textarea {
 	z-index: -1;
 	pointer-events: none;
 	overflow: hidden;
+	background-color: var(--pub-bg-fallback);
 }
 
 .pub-backdrop-img {
 	position: absolute;
-	inset: 0;
+	inset: 58px 0 0 0;
 	background-color: var(--pub-bg-fallback);
 	background-image: url('/img/bg_pc.jpg');
 	background-size: cover;
-	background-position: center 18%;
+	background-position: left top;
 	background-repeat: no-repeat;
-	transform: scale(1.01);
+}
+
+@media (min-aspect-ratio: 1/1) {
+	.pub-backdrop-img {
+		background-size: contain;
+	}
 }
 
 .pub-backdrop-scrim {
 	position: absolute;
 	inset: 0;
 	background:
-		radial-gradient(
-			ellipse 90% 45% at 50% 16%,
-			rgba(11, 10, 9, 0.34) 0%,
-			rgba(11, 10, 9, 0.72) 72%
-		),
 		linear-gradient(
 			180deg,
-			rgba(11, 10, 9, 0.56) 0%,
-			rgba(11, 10, 9, 0.42) 18%,
-			rgba(11, 10, 9, 0.78) 54%,
-			rgba(11, 10, 9, 0.88) 100%
+			rgba(0, 0, 0, 0.26) 0%,
+			rgba(0, 0, 0, 0.34) 24%,
+			rgba(0, 0, 0, 0.62) 60%,
+			rgba(0, 0, 0, 0.8) 100%
 		);
 }
 
@@ -696,6 +697,7 @@ textarea {
 	line-height: 1.55;
 	color: var(--pub-text-primary);
 	overflow-wrap: anywhere;
+	white-space: pre-line;
 }
 
 .pub-contact-details {
@@ -751,6 +753,7 @@ textarea {
 	font-size: 0.875rem;
 	line-height: 1.5;
 	color: var(--pub-text-secondary);
+	white-space: pre-line;
 }
 
 .pub-phone-link {
@@ -886,6 +889,10 @@ textarea {
 	.pub-footer-grid {
 		grid-template-columns: 1.2fr 1fr 1fr;
 		align-items: start;
+	}
+
+	.pub-footer-grid.is-two-col {
+		grid-template-columns: 1.2fr 1fr;
 	}
 }
 

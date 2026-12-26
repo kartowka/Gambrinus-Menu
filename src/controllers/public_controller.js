@@ -54,6 +54,12 @@ function createPublicController({ repo }) {
 			homepage.announcements && homepage.announcements[lang]
 		)
 		const contactDetails = cleanDescriptionLines(contact.details)
+		const customHours = cleanDescriptionLines(contact.hours)
+		const hoursLines = customHours.length > 0 ? customHours : ui.hoursLines
+		const hasLegacyHoursInDetails =
+			customHours.length === 0 &&
+			contactDetails.some((line) => /\d{1,2}:\d{2}/.test(line))
+		const showHoursColumn = !hasLegacyHoursInDetails
 
 		res.render('homepage', {
 			lang,
@@ -65,6 +71,8 @@ function createPublicController({ repo }) {
 			announcements,
 			contact,
 			contactDetails,
+			hoursLines,
+			showHoursColumn,
 			telDisplay,
 			safeTelHref,
 			directionsUrl: DEFAULT_CONTACT.directionsUrl,
@@ -101,6 +109,8 @@ function createPublicController({ repo }) {
 			const initialCat = resolveCategoryQuery(req.query && req.query.cat)
 			const initialRec = Boolean(req.query && req.query.rec === '1')
 			const querySuffix = buildFilterQuerySuffix(initialCat, initialRec)
+			const customHours = cleanDescriptionLines(contact.hours)
+			const hoursLines = customHours.length > 0 ? customHours : ui.hoursLines
 
 			res.render('menus/menu', {
 				lang,
@@ -114,6 +124,8 @@ function createPublicController({ repo }) {
 				homepage,
 				contact,
 				contactDetails: [],
+				hoursLines,
+				showHoursColumn: true,
 				telDisplay,
 				safeTelHref,
 				directionsUrl: DEFAULT_CONTACT.directionsUrl,

@@ -1314,8 +1314,10 @@ describe('HTTP Integration: Full authenticated Admin CRUD lifecycle', () => {
 					['he_description', 'עדכון חורף בעברית'],
 					['en_description', 'Winter update in English'],
 					['ru_description', 'Зимнее обновление на русском'],
+					['contact_hours', 'שני – חמישי: 17:15 – 23:00'],
+					['contact_hours', 'שישי: 14:30 – 23:00'],
 					['contact_details', 'שדרות בני ברית 1, אשדוד'],
-					['contact_details', 'פתוח כל יום 17:00 - 23:30'],
+					['contact_details', 'הזמנת מקום מעל 6 אנשים'],
 					['tel', '  +972-8-5551234  '],
 					['tel_show', ' 08-5551234 '],
 				]),
@@ -1327,9 +1329,14 @@ describe('HTTP Integration: Full authenticated Admin CRUD lifecycle', () => {
 		const heHomeHtml = await (await fetch(`${ctx.baseUrl}/`)).text()
 		assert.ok(heHomeHtml.includes('עדכון חורף בעברית'))
 		assert.ok(heHomeHtml.includes('שדרות בני ברית 1, אשדוד'))
-		assert.ok(heHomeHtml.includes('פתוח כל יום 17:00 - 23:30'))
+		assert.ok(heHomeHtml.includes('שני – חמישי: 17:15 – 23:00'))
+		assert.ok(heHomeHtml.includes('שישי: 14:30 – 23:00'))
 		assert.ok(heHomeHtml.includes('href="tel:+972-8-5551234"'))
 		assert.ok(heHomeHtml.includes('08-5551234'))
+
+		const heMenuHtml = await (await fetch(`${ctx.baseUrl}/menu-hebrew`)).text()
+		assert.ok(heMenuHtml.includes('שני – חמישי: 17:15 – 23:00'))
+		assert.ok(heMenuHtml.includes('חלבי'))
 
 		const enHomeHtml = await (await fetch(`${ctx.baseUrl}/?lang=en`)).text()
 		assert.ok(enHomeHtml.includes('Winter update in English'))

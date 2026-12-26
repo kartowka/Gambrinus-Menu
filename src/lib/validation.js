@@ -345,6 +345,14 @@ function validateHomepageInput(body) {
 		errors
 	)
 
+	const hours = validateLines(
+		safeBody.contact_hours,
+		'Opening hours',
+		LIMITS.CONTACT_DETAIL_MAX_LINES,
+		LIMITS.CONTACT_DETAIL_MAX_LINE_LEN,
+		errors
+	)
+
 	const details = validateLines(
 		safeBody.contact_details,
 		'Contact details',
@@ -404,6 +412,7 @@ function validateHomepageInput(body) {
 			contact: {
 				tel: tel || DEFAULT_CONTACT.tel,
 				telDisplay: telDisplay || DEFAULT_CONTACT.telDisplay,
+				hours,
 				details,
 			},
 			schemaVersion: 2,

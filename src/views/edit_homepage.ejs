@@ -1,9 +1,10 @@
 <%
 	const announcements = (homepage && homepage.announcements) || { he: [], en: [], ru: [] };
-	const contact = (homepage && homepage.contact) || { tel: '', telDisplay: '', details: [] };
+	const contact = (homepage && homepage.contact) || { tel: '', telDisplay: '', hours: [], details: [] };
 	const heLines = Array.isArray(announcements.he) && announcements.he.length > 0 ? announcements.he : [''];
 	const enLines = Array.isArray(announcements.en) && announcements.en.length > 0 ? announcements.en : [''];
 	const ruLines = Array.isArray(announcements.ru) && announcements.ru.length > 0 ? announcements.ru : [''];
+	const hoursLines = Array.isArray(contact.hours) && contact.hours.length > 0 ? contact.hours : [''];
 	const contactLines = Array.isArray(contact.details) && contact.details.length > 0 ? contact.details : [''];
 	const countNonEmpty = (arr) => (Array.isArray(arr) ? arr.filter((l) => typeof l === 'string' && l.trim()).length : 0);
 	const safePreviewTel = sanitizeTelHref(contact.tel || '');
@@ -140,10 +141,54 @@
 					</section>
 
 					<section class="adm-card" aria-labelledby="contact-heading">
-						<h2 class="adm-card-title" id="contact-heading">Contact Details &amp; Phone</h2>
+						<h2 class="adm-card-title" id="contact-heading">Opening Hours, Contact &amp; Phone</h2>
 
 						<div class="adm-field adm-mb-md">
-							<span class="adm-label">Address &amp; Hours Lines</span>
+							<span class="adm-label">Opening Hours (Footer on All Pages)</span>
+							<span class="adm-hint">Shown in the Opening Hours column across the homepage and all menus. Leave blank to use the localized defaults (Mon–Thu 17:15–23:00, Fri 14:30–23:00, Sat 12:30–23:00).</span>
+							<div
+								class="adm-desc-list"
+								data-lines-list
+								data-field-name="contact_hours"
+								data-line-dir="auto"
+								data-line-label="Opening hours line"
+							>
+								<% hoursLines.forEach(function (line, lineIdx) { %>
+								<div class="adm-desc-item" data-line-row>
+									<textarea
+										class="adm-textarea"
+										rows="1"
+										name="contact_hours"
+										dir="auto"
+										maxlength="300"
+										placeholder="e.g. שני – חמישי: 17:15 – 23:00"
+										aria-label="Opening hours line <%= lineIdx + 1 %>"
+									><%= line %></textarea>
+									<button
+										type="button"
+										class="adm-remove-line-btn"
+										data-remove-line
+										aria-label="Remove opening hours line <%= lineIdx + 1 %>"
+									>
+										<svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<line x1="18" y1="6" x2="6" y2="18" />
+											<line x1="6" y1="6" x2="18" y2="18" />
+										</svg>
+									</button>
+								</div>
+								<% }); %>
+							</div>
+							<div>
+								<button type="button" class="adm-btn is-sm" data-add-line>
+									<%- icons.plus %>
+									<span>Add hours line</span>
+								</button>
+							</div>
+						</div>
+
+						<div class="adm-field adm-mb-md">
+							<span class="adm-label">Visit &amp; Reservation Notes (Homepage)</span>
+							<span class="adm-hint">Optional notes shown above the footer grid on the homepage (e.g. group reservations).</span>
 							<div
 								class="adm-desc-list"
 								data-lines-list

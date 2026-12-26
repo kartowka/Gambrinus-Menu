@@ -288,7 +288,8 @@ describe('validation.validateHomepageInput & helper parsers', () => {
 			he_description: '  פתוחים במוצ״ש  ',
 			en_description: ['Open Saturday night', '  '],
 			ru_description: ['Открыты в субботу'],
-			contact_details: ['  Ashdod  ', 'Mon-Thu 17:00-23:15'],
+			contact_hours: ['  Mon-Thu 17:15-23:00  ', 'Fri 14:30-23:00'],
+			contact_details: ['  Ashdod  ', 'Reservations over 6 guests'],
 			tel: ' +972-8-8655719 ',
 			role: 'admin',
 			schemaVersion: 1,
@@ -304,7 +305,8 @@ describe('validation.validateHomepageInput & helper parsers', () => {
 			contact: {
 				tel: '+972-8-8655719',
 				telDisplay: '08-8655719',
-				details: ['Ashdod', 'Mon-Thu 17:00-23:15'],
+				hours: ['Mon-Thu 17:15-23:00', 'Fri 14:30-23:00'],
+				details: ['Ashdod', 'Reservations over 6 guests'],
 			},
 			schemaVersion: 2,
 		})

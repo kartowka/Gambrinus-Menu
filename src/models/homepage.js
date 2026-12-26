@@ -28,6 +28,10 @@ const HomepageSchema = new Schema(
 				default: '',
 				trim: true,
 			},
+			hours: {
+				type: [String],
+				default: [],
+			},
 			details: {
 				type: [String],
 				default: [],

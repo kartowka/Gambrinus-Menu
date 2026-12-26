@@ -169,6 +169,7 @@ function normalizeHomepageDoc(raw) {
 			contact: {
 				tel: DEFAULT_CONTACT.tel,
 				telDisplay: DEFAULT_CONTACT.telDisplay,
+				hours: [],
 				details: [],
 			},
 			schemaVersion: 2,
@@ -205,6 +206,12 @@ function normalizeHomepageDoc(raw) {
 				? raw.tel_show.trim()
 				: ''
 
+	const hours = cleanStringLines(
+		contactRaw && Array.isArray(contactRaw.hours)
+			? contactRaw.hours
+			: raw.contact_hours
+	)
+
 	const details = cleanStringLines(
 		contactRaw && Array.isArray(contactRaw.details)
 			? contactRaw.details
@@ -218,6 +225,7 @@ function normalizeHomepageDoc(raw) {
 		contact: {
 			tel: rawTel || DEFAULT_CONTACT.tel,
 			telDisplay: rawTelDisplay || rawTel || DEFAULT_CONTACT.telDisplay,
+			hours,
 			details,
 		},
 		schemaVersion: raw.schemaVersion === 2 ? 2 : 1,
