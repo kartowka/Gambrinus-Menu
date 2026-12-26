@@ -4,7 +4,7 @@
 				<div class="adm-page-head">
 					<div>
 						<h1 class="adm-page-title">Menu Items</h1>
-						<p class="adm-page-sub">Search, filter, update prices, or manage trilingual dishes.</p>
+						<p class="adm-page-sub">Search, filter, 1-tap toggle recommended or stock, or edit trilingual dishes.</p>
 					</div>
 					<a href="/add_product" class="adm-btn is-primary">
 						<%- icons.plus %>
@@ -15,15 +15,15 @@
 				<section class="adm-stats" aria-label="Menu statistics">
 					<div class="adm-stat-card">
 						<div class="adm-stat-label">Total Dishes</div>
-						<div class="adm-stat-val"><%= stats.total %></div>
+						<div class="adm-stat-val" data-stat-total><%= stats.total %></div>
 					</div>
 					<div class="adm-stat-card">
 						<div class="adm-stat-label">Recommended</div>
-						<div class="adm-stat-val"><%= stats.recommended %></div>
+						<div class="adm-stat-val" data-stat-rec><%= stats.recommended %></div>
 					</div>
 					<div class="adm-stat-card">
 						<div class="adm-stat-label">Out of Stock</div>
-						<div class="adm-stat-val"><%= stats.outOfStock %></div>
+						<div class="adm-stat-val" data-stat-oos><%= stats.outOfStock %></div>
 					</div>
 				</section>
 
@@ -75,7 +75,231 @@
 				</div>
 				<% } else { %>
 				<div class="adm-product-list" id="admin-product-list">
-					<% items.forEach(function (item) { %>
+					<% groupedCategories.forEach(function (group) { %>
+						<% if (group.items.length === 0) { return; } %>
+						<% const hasSubgroups = Array.isArray(group.subgroups) && group.subgroups.length > 0; %>
+						<% if (hasSubgroups) { %>
+							<% group.subgroups.forEach(function (sg) { %>
+							<%
+								const sgRecCount = sg.items.filter(function (it) { return it.recommended === true; }).length;
+								const openByDefault = group.subgroups.length === 1;
+							%>
+							<details
+								class="adm-stack-group"
+								data-subgroup-group
+								data-category="<%= group.id %>"
+								data-subgroup="<%= sg.id %>"
+								data-default-open="<%= openByDefault ? '1' : '0' %>"
+								<% if (openByDefault) { %>open<% } %>
+							>
+								<summary class="adm-stack-summary">
+									<div class="adm-stack-summary-main">
+										<span class="adm-stack-chevron" aria-hidden="true"></span>
+										<div class="adm-stack-titles">
+											<span class="adm-stack-title-en"><%= sg.labels.en %></span>
+											<span class="adm-stack-title-he"><bdi dir="rtl"><%= sg.labels.he %></bdi></span>
+										</div>
+									</div>
+									<div class="adm-stack-badges">
+										<span class="adm-tag"><%= group.labels.en %></span>
+										<span class="adm-tag is-count" data-group-count><%= sg.items.length %></span>
+										<span class="adm-tag is-rec" data-group-rec-badge<% if (sgRecCount === 0) { %> hidden<% } %>>
+											<%- icons.star %>
+											<span data-group-rec-count><%= sgRecCount %></span>
+										</span>
+									</div>
+								</summary>
+								<div class="adm-stack-body">
+									<div class="adm-stack-body-bar">
+										<a
+											href="/add_product?cat=<%= encodeURIComponent(group.id) %>&sub=<%= encodeURIComponent(sg.id) %>"
+											class="adm-btn is-sm"
+										>
+											<%- icons.plus %>
+											<span>Add to <%= sg.labels.en %></span>
+										</a>
+									</div>
+									<div class="adm-stack-rows">
+										<% sg.items.forEach(function (item) { %>
+										<%
+											const oos = isOutOfStock(item);
+											const priceText = oos ? '' : formatPrice(item);
+											const heName = item.translations && item.translations.he ? item.translations.he.name : '';
+											const enName = item.translations && item.translations.en ? item.translations.en.name : '';
+											const ruName = item.translations && item.translations.ru ? item.translations.ru.name : '';
+											const primaryName = enName || heName || ruName || 'Untitled Dish';
+											const searchHay = `${enName} ${heName} ${ruName} ${sg.labels.en} ${sg.labels.he}`.toLowerCase();
+										%>
+										<article
+											class="adm-product-row adm-stack-item<%= oos ? ' is-oos' : '' %>"
+											data-product-row
+											data-item-id="<%= item.id %>"
+											data-category="<%= item.category %>"
+											data-subgroup="<%= sg.id %>"
+											data-recommended="<%= item.recommended ? '1' : '0' %>"
+											data-available="<%= oos ? '0' : '1' %>"
+											data-search="<%= searchHay %>"
+										>
+											<div class="adm-product-head">
+												<div class="adm-product-names">
+													<div class="adm-product-en"><%= primaryName %></div>
+													<% if (heName && heName !== primaryName) { %>
+													<div class="adm-product-he"><bdi dir="rtl"><%= heName %></bdi></div>
+													<% } %>
+												</div>
+												<div class="adm-product-price-slot">
+													<span class="adm-product-price" dir="ltr" data-row-price<% if (!priceText) { %> hidden<% } %>><%= priceText %></span>
+													<span class="adm-tag is-oos" data-row-oos-tag<% if (!oos) { %> hidden<% } %>>Out of stock</span>
+												</div>
+											</div>
+											<div class="adm-row-controls">
+												<div class="adm-quick-toggles">
+													<form method="POST" action="/edit_products/<%= item.id %>/toggle" class="adm-inline-form" data-toggle-form>
+														<input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+														<input type="hidden" name="field" value="recommended" />
+														<button
+															type="submit"
+															class="adm-toggle-pill is-rec-btn<%= item.recommended ? ' is-on' : '' %>"
+															data-toggle-btn="recommended"
+															aria-pressed="<%= item.recommended ? 'true' : 'false' %>"
+															title="Toggle Recommended"
+														>
+															<%- icons.star %>
+															<span><%= item.recommended ? 'Rec' : 'Star' %></span>
+														</button>
+													</form>
+													<form method="POST" action="/edit_products/<%= item.id %>/toggle" class="adm-inline-form" data-toggle-form>
+														<input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+														<input type="hidden" name="field" value="available" />
+														<button
+															type="submit"
+															class="adm-toggle-pill is-stock-btn<%= oos ? ' is-off' : ' is-on' %>"
+															data-toggle-btn="available"
+															aria-pressed="<%= oos ? 'false' : 'true' %>"
+															title="Toggle In Stock / Out of Stock"
+														>
+															<span><%= oos ? 'Out' : 'In Stock' %></span>
+														</button>
+													</form>
+												</div>
+												<div class="adm-row-links">
+													<a href="/edit_products/<%= item.id %>" class="adm-btn is-sm">
+														<%- icons.edit %>
+														<span>Edit</span>
+													</a>
+													<button
+														type="button"
+														class="adm-btn is-sm is-danger-ghost"
+														data-delete-trigger
+														data-dish-id="<%= item.id %>"
+														data-dish-name="<%= primaryName %>"
+													>
+														<%- icons.trash %>
+														<span>Delete</span>
+													</button>
+												</div>
+											</div>
+										</article>
+										<% }); %>
+									</div>
+								</div>
+							</details>
+							<% }); %>
+						<% } %>
+
+						<% const standaloneList = hasSubgroups ? (group.standaloneItems || []) : group.items; %>
+						<% standaloneList.forEach(function (item) { %>
+						<%
+							const oos = isOutOfStock(item);
+							const priceText = oos ? '' : formatPrice(item);
+							const heName = item.translations && item.translations.he ? item.translations.he.name : '';
+							const enName = item.translations && item.translations.en ? item.translations.en.name : '';
+							const ruName = item.translations && item.translations.ru ? item.translations.ru.name : '';
+							const primaryName = enName || heName || ruName || 'Untitled Dish';
+							const searchHay = `${enName} ${heName} ${ruName}`.toLowerCase();
+						%>
+						<article
+							class="adm-product-row<%= oos ? ' is-oos' : '' %>"
+							data-product-row
+							data-item-id="<%= item.id %>"
+							data-category="<%= item.category %>"
+							data-recommended="<%= item.recommended ? '1' : '0' %>"
+							data-available="<%= oos ? '0' : '1' %>"
+							data-search="<%= searchHay %>"
+						>
+							<div class="adm-product-head">
+								<div class="adm-product-names">
+									<div class="adm-product-en"><%= primaryName %></div>
+									<% if (heName && heName !== primaryName) { %>
+									<div class="adm-product-he"><bdi dir="rtl"><%= heName %></bdi></div>
+									<% } %>
+								</div>
+								<div class="adm-product-price-slot">
+									<span class="adm-product-price" dir="ltr" data-row-price<% if (!priceText) { %> hidden<% } %>><%= priceText %></span>
+									<span class="adm-tag is-oos" data-row-oos-tag<% if (!oos) { %> hidden<% } %>>Out of stock</span>
+								</div>
+							</div>
+
+							<div class="adm-product-meta">
+								<span class="adm-tag"><%= getCategoryLabel(item.category) %></span>
+								<span class="adm-tag is-rec" data-row-rec-tag<% if (!item.recommended) { %> hidden<% } %>>
+									<%- icons.star %>
+									<span>Recommended</span>
+								</span>
+							</div>
+
+							<div class="adm-row-controls">
+								<div class="adm-quick-toggles">
+									<form method="POST" action="/edit_products/<%= item.id %>/toggle" class="adm-inline-form" data-toggle-form>
+										<input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+										<input type="hidden" name="field" value="recommended" />
+										<button
+											type="submit"
+											class="adm-toggle-pill is-rec-btn<%= item.recommended ? ' is-on' : '' %>"
+											data-toggle-btn="recommended"
+											aria-pressed="<%= item.recommended ? 'true' : 'false' %>"
+											title="Toggle Recommended"
+										>
+											<%- icons.star %>
+											<span><%= item.recommended ? 'Rec' : 'Star' %></span>
+										</button>
+									</form>
+									<form method="POST" action="/edit_products/<%= item.id %>/toggle" class="adm-inline-form" data-toggle-form>
+										<input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+										<input type="hidden" name="field" value="available" />
+										<button
+											type="submit"
+											class="adm-toggle-pill is-stock-btn<%= oos ? ' is-off' : ' is-on' %>"
+											data-toggle-btn="available"
+											aria-pressed="<%= oos ? 'false' : 'true' %>"
+											title="Toggle In Stock / Out of Stock"
+										>
+											<span><%= oos ? 'Out' : 'In Stock' %></span>
+										</button>
+									</form>
+								</div>
+								<div class="adm-row-links">
+									<a href="/edit_products/<%= item.id %>" class="adm-btn is-sm">
+										<%- icons.edit %>
+										<span>Edit</span>
+									</a>
+									<button
+										type="button"
+										class="adm-btn is-sm is-danger-ghost"
+										data-delete-trigger
+										data-dish-id="<%= item.id %>"
+										data-dish-name="<%= primaryName %>"
+									>
+										<%- icons.trash %>
+										<span>Delete</span>
+									</button>
+								</div>
+							</div>
+						</article>
+						<% }); %>
+					<% }); %>
+
+					<% (uncategorizedItems || []).forEach(function (item) { %>
 					<%
 						const oos = isOutOfStock(item);
 						const priceText = oos ? '' : formatPrice(item);
@@ -86,9 +310,12 @@
 						const searchHay = `${enName} ${heName} ${ruName}`.toLowerCase();
 					%>
 					<article
-						class="adm-product-row"
+						class="adm-product-row<%= oos ? ' is-oos' : '' %>"
 						data-product-row
-						data-category="<%= item.category %>"
+						data-item-id="<%= item.id %>"
+						data-category="uncategorized"
+						data-recommended="<%= item.recommended ? '1' : '0' %>"
+						data-available="<%= oos ? '0' : '1' %>"
 						data-search="<%= searchHay %>"
 					>
 						<div class="adm-product-head">
@@ -98,39 +325,58 @@
 								<div class="adm-product-he"><bdi dir="rtl"><%= heName %></bdi></div>
 								<% } %>
 							</div>
-							<% if (priceText) { %>
-							<div class="adm-product-price" dir="ltr"><%= priceText %></div>
-							<% } %>
+							<div class="adm-product-price-slot">
+								<span class="adm-product-price" dir="ltr" data-row-price<% if (!priceText) { %> hidden<% } %>><%= priceText %></span>
+								<span class="adm-tag is-oos" data-row-oos-tag<% if (!oos) { %> hidden<% } %>>Out of stock</span>
+							</div>
 						</div>
-
 						<div class="adm-product-meta">
-							<span class="adm-tag"><%= getCategoryLabel(item.category) %></span>
-							<% if (item.recommended) { %>
-							<span class="adm-tag is-rec">
-								<%- icons.star %>
-								<span>Recommended</span>
-							</span>
-							<% } %>
-							<% if (oos) { %>
-							<span class="adm-tag is-oos">Out of stock</span>
-							<% } %>
+							<span class="adm-tag">Uncategorized</span>
 						</div>
-
-						<div class="adm-product-actions">
-							<a href="/edit_products/<%= item.id %>" class="adm-btn is-sm">
-								<%- icons.edit %>
-								<span>Edit</span>
-							</a>
-							<button
-								type="button"
-								class="adm-btn is-sm is-danger-ghost"
-								data-delete-trigger
-								data-dish-id="<%= item.id %>"
-								data-dish-name="<%= primaryName %>"
-							>
-								<%- icons.trash %>
-								<span>Delete</span>
-							</button>
+						<div class="adm-row-controls">
+							<div class="adm-quick-toggles">
+								<form method="POST" action="/edit_products/<%= item.id %>/toggle" class="adm-inline-form" data-toggle-form>
+									<input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+									<input type="hidden" name="field" value="recommended" />
+									<button
+										type="submit"
+										class="adm-toggle-pill is-rec-btn<%= item.recommended ? ' is-on' : '' %>"
+										data-toggle-btn="recommended"
+										aria-pressed="<%= item.recommended ? 'true' : 'false' %>"
+									>
+										<%- icons.star %>
+										<span><%= item.recommended ? 'Rec' : 'Star' %></span>
+									</button>
+								</form>
+								<form method="POST" action="/edit_products/<%= item.id %>/toggle" class="adm-inline-form" data-toggle-form>
+									<input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+									<input type="hidden" name="field" value="available" />
+									<button
+										type="submit"
+										class="adm-toggle-pill is-stock-btn<%= oos ? ' is-off' : ' is-on' %>"
+										data-toggle-btn="available"
+										aria-pressed="<%= oos ? 'false' : 'true' %>"
+									>
+										<span><%= oos ? 'Out' : 'In Stock' %></span>
+									</button>
+								</form>
+							</div>
+							<div class="adm-row-links">
+								<a href="/edit_products/<%= item.id %>" class="adm-btn is-sm">
+									<%- icons.edit %>
+									<span>Edit</span>
+								</a>
+								<button
+									type="button"
+									class="adm-btn is-sm is-danger-ghost"
+									data-delete-trigger
+									data-dish-id="<%= item.id %>"
+									data-dish-name="<%= primaryName %>"
+								>
+									<%- icons.trash %>
+									<span>Delete</span>
+								</button>
+							</div>
 						</div>
 					</article>
 					<% }); %>

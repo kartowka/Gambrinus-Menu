@@ -355,15 +355,15 @@ const SEED_PRICES = [
 		translations: {
 			he: {
 				name: 'דניס מטוגן בשמן עמוק',
-				description: ['מוגש עם סלט, צ׳יפס קוביות וחמאה'],
+				description: ['מוגש עם סלט וצ׳יפס קוביות (חמאה מוגשת בצד)'],
 			},
 			en: {
 				name: 'Fried sea bream',
-				description: [],
+				description: ['Served with salad & diced potatoes (butter on the side)'],
 			},
 			ru: {
 				name: 'Дэнис во фритюре',
-				description: ['Подается с чипсами, салатом, соусом и маслом'],
+				description: ['Подаётся с чипсами, салатом и соусом (сливочное масло отдельно)'],
 			},
 		},
 		schemaVersion: 2,
@@ -378,15 +378,15 @@ const SEED_PRICES = [
 		translations: {
 			he: {
 				name: 'דניס בתנור',
-				description: ['מוגש עם סלט, תפו״א וחמאה'],
+				description: ['מוגש עם סלט ותפו״א (חמאה מוגשת בצד)'],
 			},
 			en: {
 				name: 'Oven baked sea bream',
-				description: [],
+				description: ['Served with salad & potato (butter on the side)'],
 			},
 			ru: {
 				name: 'Дэнис в печи',
-				description: ['Подается с картошкой, салатом, соусом и маслом'],
+				description: ['Подаётся с картофелем, салатом и соусом (сливочное масло отдельно)'],
 			},
 		},
 		schemaVersion: 2,
@@ -401,15 +401,15 @@ const SEED_PRICES = [
 		translations: {
 			he: {
 				name: 'לברק בתנור',
-				description: ['מוגש עם סלט, תפו״א וחמאה'],
+				description: ['מוגש עם סלט ותפו״א (חמאה מוגשת בצד)'],
 			},
 			en: {
 				name: 'Oven baked seabass',
-				description: [],
+				description: ['Served with salad & potato (butter on the side)'],
 			},
 			ru: {
 				name: 'Сибас в печи',
-				description: ['Подается с картошкой, салатом, соусом и маслом'],
+				description: ['Подаётся с картофелем, салатом и соусом (сливочное масло отдельно)'],
 			},
 		},
 		schemaVersion: 2,
@@ -424,15 +424,15 @@ const SEED_PRICES = [
 		translations: {
 			he: {
 				name: 'לברק מטוגן בשמן עמוק',
-				description: ['מוגש עם סלט, צ׳יפס וחמאה'],
+				description: ['מוגש עם סלט וצ׳יפס (חמאה מוגשת בצד)'],
 			},
 			en: {
 				name: 'Fried seabass',
-				description: [],
+				description: ['Served with salad & fries (butter on the side)'],
 			},
 			ru: {
 				name: 'Сибас во фритюре',
-				description: ['Подается с чипсами, салатом, соусом и маслом'],
+				description: ['Подаётся с чипсами, салатом и соусом (сливочное масло отдельно)'],
 			},
 		},
 		schemaVersion: 2,
@@ -447,15 +447,15 @@ const SEED_PRICES = [
 		translations: {
 			he: {
 				name: 'דגי ים מטוגנים 500גר׳',
-				description: ['מוגש עם סלט, צ׳יפס קוביות וחמאה'],
+				description: ['מוגשים עם סלט וצ׳יפס קוביות (חמאה מוגשת בצד)'],
 			},
 			en: {
 				name: 'Fried small sea fish 500g',
-				description: [],
+				description: ['Served with salad & diced potatoes (butter on the side)'],
 			},
 			ru: {
 				name: 'Жареные морские рыбки 500г',
-				description: ['Подается с чипсами, салатом, соусом и маслом'],
+				description: ['Подаётся с чипсами, салатом и соусом (сливочное масло отдельно)'],
 			},
 		},
 		schemaVersion: 2,
@@ -470,15 +470,15 @@ const SEED_PRICES = [
 		translations: {
 			he: {
 				name: 'פורל מעושן בתנור',
-				description: ['מוגש עם סלט, תפו״א'],
+				description: ['מוגש עם סלט ותפו״א (חמאה מוגשת בצד)'],
 			},
 			en: {
 				name: 'Oven baked smoked trout',
-				description: [],
+				description: ['Served with salad & potato (butter on the side)'],
 			},
 			ru: {
 				name: 'Форель копчёная в печи 500г',
-				description: ['Подается с картошкой, салатом и соусом'],
+				description: ['Подаётся с картофелем, салатом и соусом (сливочное масло отдельно)'],
 			},
 		},
 		schemaVersion: 2,
@@ -493,15 +493,15 @@ const SEED_PRICES = [
 		translations: {
 			he: {
 				name: 'נתח קצבים עד 500גר׳',
-				description: ['מוגש עם סלט, תפו״א וחמאה'],
+				description: ['מוגש עם סלט ותפו״א (חמאה מוגשת בצד)'],
 			},
 			en: {
 				name: "Butcher's steak 500g",
-				description: [],
+				description: ['Served with salad & potato (butter on the side)'],
 			},
 			ru: {
 				name: 'Телятина вырезка 500г',
-				description: ['Подается с картошкой, салатом, соусом и маслом'],
+				description: ['Подаётся с картофелем, салатом и соусом (сливочное масло отдельно)'],
 			},
 		},
 		schemaVersion: 2,
@@ -516,15 +516,15 @@ const SEED_PRICES = [
 		translations: {
 			he: {
 				name: 'אנטריקוט מיושן 350/650גר׳',
-				description: ['מוגש עם סלט, תפו״א וחמאה'],
+				description: ['מוגש עם סלט ותפו״א (חמאה מוגשת בצד)'],
 			},
 			en: {
 				name: 'Aged Argentinian Entrecote 350/650g',
-				description: [],
+				description: ['Served with salad & potato (butter on the side)'],
 			},
 			ru: {
 				name: 'Телятина Антрекот 350/650г',
-				description: ['Подается с картошкой, салатом, соусом и маслом'],
+				description: ['Подаётся с картофелем, салатом и соусом (сливочное масло отдельно)'],
 			},
 		},
 		schemaVersion: 2,
@@ -539,15 +539,15 @@ const SEED_PRICES = [
 		translations: {
 			he: {
 				name: 'אנטריקוט בתנור 350/650גר׳',
-				description: ['אנטריקוט ברוטב מעל בצל ושמיר, מוגש עם סלט, תפו״א וחמאה'],
+				description: ['אנטריקוט ברוטב עם בצל ושמיר מעל, מוגש עם סלט ותפו״א (חמאה מוגשת בצד)'],
 			},
 			en: {
 				name: 'Oven roasted Entrecote 350/650g',
-				description: [],
+				description: ['Entrecote in sauce topped with onion & dill, served with salad & potato (butter on the side)'],
 			},
 			ru: {
 				name: 'Антрекот в печи 350/650г',
-				description: ['Подается с картошкой, салатом, соусом и маслом'],
+				description: ['Подаётся с картофелем, салатом и соусом (сливочное масло отдельно)'],
 			},
 		},
 		schemaVersion: 2,
@@ -562,15 +562,15 @@ const SEED_PRICES = [
 		translations: {
 			he: {
 				name: 'צלעות לבן – ספריבס 900גר׳',
-				description: ['מוגש עם סלט, תפו״א וחמאה'],
+				description: ['מוגשות עם סלט ותפו״א (חמאה מוגשת בצד)'],
 			},
 			en: {
 				name: 'Grilled Spareribs 900g',
-				description: [],
+				description: ['Served with salad & potato (butter on the side)'],
 			},
 			ru: {
 				name: 'Рёбрышки свиные сперибс 900г',
-				description: ['Подается с картошкой, салатом, соусом и маслом'],
+				description: ['Подаётся с картофелем, салатом и соусом (сливочное масло отдельно)'],
 			},
 		},
 		schemaVersion: 2,
@@ -585,15 +585,15 @@ const SEED_PRICES = [
 		translations: {
 			he: {
 				name: 'סטייק צוואר לבן 700גר׳',
-				description: ['מוגש עם סלט, תפו״א וחמאה'],
+				description: ['מוגש עם סלט ותפו״א (חמאה מוגשת בצד)'],
 			},
 			en: {
 				name: 'Pork shoulder steak 700g',
-				description: [],
+				description: ['Served with salad & potato (butter on the side)'],
 			},
 			ru: {
 				name: 'Свиная шейная часть 700г',
-				description: ['Подается с картошкой, салатом, соусом и маслом'],
+				description: ['Подаётся с картофелем, салатом и соусом (сливочное масло отдельно)'],
 			},
 		},
 		schemaVersion: 2,
@@ -608,15 +608,15 @@ const SEED_PRICES = [
 		translations: {
 			he: {
 				name: 'פילה לבן בתנור 450/950גר׳',
-				description: ['פילה ברוטב מעל בצל ושמיר, מוגש עם סלט, תפו״א וחמאה'],
+				description: ['פילה ברוטב עם בצל ושמיר מעל, מוגש עם סלט ותפו״א (חמאה מוגשת בצד)'],
 			},
 			en: {
 				name: 'Oven roasted pork fillet 450/950g',
-				description: [],
+				description: ['Pork fillet in sauce topped with onion & dill, served with salad & potato (butter on the side)'],
 			},
 			ru: {
 				name: 'Филе свиное в печи 450/950г',
-				description: ['Подается с картошкой, салатом, соусом и маслом'],
+				description: ['Подаётся с картофелем, салатом и соусом (сливочное масло отдельно)'],
 			},
 		},
 		schemaVersion: 2,
@@ -631,15 +631,15 @@ const SEED_PRICES = [
 		translations: {
 			he: {
 				name: 'צלעות טלה 500גר׳',
-				description: ['מוגש עם סלט, תפו״א וחמאה'],
+				description: ['מוגשות עם סלט ותפו״א (חמאה מוגשת בצד)'],
 			},
 			en: {
 				name: 'Lamb chops 500g',
-				description: [],
+				description: ['Served with salad & potato (butter on the side)'],
 			},
 			ru: {
 				name: 'Рёбрышки бараньи 500г',
-				description: ['Подается с картошкой, салатом, соусом и маслом'],
+				description: ['Подаётся с картофелем, салатом и соусом (сливочное масло отдельно)'],
 			},
 		},
 		schemaVersion: 2,
@@ -653,16 +653,16 @@ const SEED_PRICES = [
 		sortOrder: 8,
 		translations: {
 			he: {
-				name: 'נקנקיות טלה ״על האש״',
-				description: ['שתי נקניקיות לא חריפות, מוגש עם סלט, תפו״א וחמאה'],
+				name: 'נקניקיות טלה ״על האש״',
+				description: ['שתי נקניקיות לא חריפות, מוגשות עם סלט ותפו״א (חמאה מוגשת בצד)'],
 			},
 			en: {
 				name: 'Grilled lamb Irish sausages',
-				description: [],
+				description: ['Two non-spicy lamb sausages, served with salad & potato (butter on the side)'],
 			},
 			ru: {
 				name: 'Колбаски из баранины "На гриле"',
-				description: ['Подается с картошкой, салатом, соусом и маслом'],
+				description: ['Подаётся с картофелем, салатом и соусом (сливочное масло отдельно)'],
 			},
 		},
 		schemaVersion: 2,
@@ -851,37 +851,23 @@ const SEED_PRICES = [
 	{
 		_id: '65f000000000000000000235',
 		category: 'cocktails',
-		price: '45',
+		subcategory: 'tequila',
+		price: '50',
 		available: true,
 		recommended: false,
 		sortOrder: 1,
 		translations: {
 			he: {
-				name: 'על בסיס טקילה',
-				description: [
-					'״מרגריטה בטעמים״',
-					'תות/פטל',
-					'״טקילה סאן ראיס״',
-					'טקילה, תפוז',
-				],
+				name: 'מרגריטה בטעמים (לא קפואה, לא גרוסה)',
+				description: ['טקילה, טריפל סאק, לימון, (פטל / תות)'],
 			},
 			en: {
-				name: 'Tequila based',
-				description: [
-					'"Flavored Margarita"',
-					'Strawberry / Raspberry',
-					'"Tequila Sunrise"',
-					'Tequila, Orange',
-				],
+				name: 'Flavored Margarita (Not frozen, not blended)',
+				description: ['Tequila, Triple sec, Lemon, (Strawberry / Raspberry)'],
 			},
 			ru: {
-				name: 'На основе текилы',
-				description: [
-					'"Маргарита со вкусом"',
-					'Клубника / Малина',
-					'"Текила Сан Райс"',
-					'Текила, Апельсин',
-				],
+				name: 'Маргарита со вкусом',
+				description: ['Текила, трипл сек, лимон, (клубника / малина)'],
 			},
 		},
 		schemaVersion: 2,
@@ -889,73 +875,23 @@ const SEED_PRICES = [
 	{
 		_id: '65f000000000000000000236',
 		category: 'cocktails',
-		price: '45',
+		subcategory: 'tequila',
+		price: '50',
 		available: true,
-		recommended: true,
+		recommended: false,
 		sortOrder: 2,
 		translations: {
 			he: {
-				name: 'על בסיס וודקה',
-				description: [
-					'״רפסודיה״',
-					'וודקה, שנאפס אפרסק, פטל, תפוז, לימון',
-					'״לונג-איילנד״',
-					'וודקה, רום, ג׳ין, טקילה, קולה',
-					'״קוברה״',
-					'וודקה, רום, ג׳ין, טקילה, תפוז',
-					'״וונדר-לאנד״',
-					'וודקה, מי סודה, ליים',
-					'״אפל-טיני״',
-					'וודקה, שנאפס תפוח, לימון, תפוח',
-					'״בלאק-ראשן״',
-					'וודקה, ליקר קפה',
-					'״קוסמופוליטן״',
-					'וודקה, חמוציות, שנאפס אפרסק',
-					'״בלודי מרי״',
-					'וודקה, מיץ עגבניות, לימון',
-				],
+				name: 'טקילה סאן ראיס',
+				description: ['טקילה, תפוז'],
 			},
 			en: {
-				name: 'Vodka based',
-				description: [
-					'"Rhapsody"',
-					'Vodka, peach schnapps, raspberry, orange, lemon',
-					'"Long Island"',
-					'Vodka, rum, gin, tequila, cola',
-					'"Cobra"',
-					'Vodka, rum, gin, tequila, orange',
-					'"Wonderland"',
-					'Vodka, soda water, lime',
-					'"Apple-Tini"',
-					'Vodka, apple schnapps, lemon, apple',
-					'"Black Russian"',
-					'Vodka, coffee liqueur',
-					'"Cosmopolitan"',
-					'Vodka, cranberries, peach schnapps',
-					'"Bloody Mary"',
-					'Vodka, tomato juice, lemon',
-				],
+				name: 'Tequila Sunrise',
+				description: ['Tequila, Orange'],
 			},
 			ru: {
-				name: 'На основе водки',
-				description: [
-					'"Рапсодия"',
-					'Водка, персиковый шнапс, малина, апельсин, лимон',
-					'"Лонг-Айленд"',
-					'Водка, ром, джин, текила, кола',
-					'"Кобра"',
-					'Водка, ром, джин, текила, апельсин',
-					'"Wonderland"',
-					'Водка, газированная вода, лайм',
-					'"Apple-Tini"',
-					'Водка, яблочный шнапс, лимон, яблоко',
-					'"Black Russian"',
-					'Водка, кофейный ликер',
-					'"Cosmopolitan"',
-					'Водка, клюква, персиковый шнапс',
-					'"Кровавая Мэри"',
-					'Водка, томатный сок, лимон',
-				],
+				name: 'Текила Сан Райс',
+				description: ['Текила, апельсин'],
 			},
 		},
 		schemaVersion: 2,
@@ -963,22 +899,23 @@ const SEED_PRICES = [
 	{
 		_id: '65f000000000000000000237',
 		category: 'cocktails',
-		price: '45',
+		subcategory: 'vodka',
+		price: '50',
 		available: true,
-		recommended: false,
-		sortOrder: 3,
+		recommended: true,
+		sortOrder: 1,
 		translations: {
 			he: {
-				name: 'על בסיס ג׳ין',
-				description: ['״סאן פרנסיסקו״', 'ג׳ין, ליקר בננה, תפוז'],
+				name: 'רפסודיה',
+				description: ['וודקה, שנאפס אפרסק, פטל, תפוז, לימון'],
 			},
 			en: {
-				name: 'Gin based',
-				description: ['"San Francisco"', 'Gin, banana liqueur, orange'],
+				name: 'Rhapsody',
+				description: ['Vodka, peach schnapps, raspberry, orange, lemon'],
 			},
 			ru: {
-				name: 'На основе джина',
-				description: ['"Сан-Франциско"', 'Джин, банановый ликер, апельсин'],
+				name: 'Рапсодия',
+				description: ['Водка, персиковый шнапс, малина, апельсин, лимон'],
 			},
 		},
 		schemaVersion: 2,
@@ -986,22 +923,23 @@ const SEED_PRICES = [
 	{
 		_id: '65f000000000000000000238',
 		category: 'cocktails',
-		price: '45',
+		subcategory: 'vodka',
+		price: '50',
 		available: true,
 		recommended: false,
-		sortOrder: 4,
+		sortOrder: 2,
 		translations: {
 			he: {
-				name: 'על בסיס קמפרי',
-				description: ['״קמפרי״', 'מיץ תפוזים / סודה'],
+				name: 'לונג-איילנד',
+				description: ['וודקה, רום, ג׳ין, טקילה, קולה'],
 			},
 			en: {
-				name: 'Campari based',
-				description: ['"Campari"', 'Orange juice / Soda'],
+				name: 'Long Island',
+				description: ['Vodka, rum, gin, tequila, cola'],
 			},
 			ru: {
-				name: 'На основе Кампари',
-				description: ['"Кампари"', 'Апельсиновый сок / сода'],
+				name: 'Лонг-Айленд',
+				description: ['Водка, ром, джин, текила, кола'],
 			},
 		},
 		schemaVersion: 2,
@@ -1009,37 +947,23 @@ const SEED_PRICES = [
 	{
 		_id: '65f000000000000000000239',
 		category: 'cocktails',
-		price: '45',
+		subcategory: 'gin',
+		price: '50',
 		available: true,
-		recommended: false,
-		sortOrder: 5,
+		recommended: true,
+		sortOrder: 1,
 		translations: {
 			he: {
-				name: 'על בסיס רום',
-				description: [
-					'״מוחיטו״',
-					'רום, נענע, לימון',
-					'״דאיקירי״',
-					'רום, לימון + תות/פטל',
-				],
+				name: 'נגרוני',
+				description: ['ג׳ין, וורמוט, קמפרי'],
 			},
 			en: {
-				name: 'Rum based',
-				description: [
-					'"Mojito"',
-					'Rum, mint, lemon',
-					'"Daiquiri"',
-					'Rum, lemon + strawberry / raspberry',
-				],
+				name: 'Negroni',
+				description: ['Gin, vermouth, Campari'],
 			},
 			ru: {
-				name: 'На основе рома',
-				description: [
-					'"Мохито"',
-					'Ром, мята, лимон',
-					'"Дайкири"',
-					'Ром, лимон + клубника / малина',
-				],
+				name: 'Негрони',
+				description: ['Джин, вермут, Кампари'],
 			},
 		},
 		schemaVersion: 2,
@@ -1047,43 +971,23 @@ const SEED_PRICES = [
 	{
 		_id: '65f000000000000000000240',
 		category: 'cocktails',
-		price: '45',
+		subcategory: 'rum',
+		price: '50',
 		available: true,
-		recommended: false,
-		sortOrder: 6,
+		recommended: true,
+		sortOrder: 1,
 		translations: {
 			he: {
-				name: 'על בסיס שמנת מתוקה',
-				description: [
-					'״אורגזמה״',
-					'בייליס, ליקר קפה, שמנת מתוקה, חלב',
-					'״פרפקט ליידי״',
-					'בייליס, ליקר קפה, שמנת מתוקה, סאוטארן קומפורט',
-					'״וויט ראשן״',
-					'וודקה, ליקר קפה, שמנת מתוקה',
-				],
+				name: 'מוחיטו',
+				description: ['רום, נענע, לימון'],
 			},
 			en: {
-				name: 'Based on Heavy Cream',
-				description: [
-					'"Orgasm"',
-					'Baileys, coffee liqueur, sweet cream, milk',
-					'"Perfect Lady"',
-					'Baileys, coffee liqueur, sweet cream, Southern Comfort',
-					'"White Russian"',
-					'Vodka, coffee liqueur, sweet cream',
-				],
+				name: 'Mojito',
+				description: ['Rum, mint, lemon'],
 			},
 			ru: {
-				name: 'На основе сливок',
-				description: [
-					'"Оргазм"',
-					'Baileys, кофейный ликер, сливки, молоко',
-					'"Perfect Lady"',
-					'Baileys, кофейный ликер, сливки, Southern Comfort',
-					'"White Russian"',
-					'Водка, кофейный ликер, сливки',
-				],
+				name: 'Мохито',
+				description: ['Ром, мята, лимон'],
 			},
 		},
 		schemaVersion: 2,
@@ -1091,43 +995,47 @@ const SEED_PRICES = [
 	{
 		_id: '65f000000000000000000241',
 		category: 'cocktails',
-		price: '55',
+		subcategory: 'non_alcoholic',
+		price: '35',
 		available: true,
 		recommended: false,
-		sortOrder: 7,
+		sortOrder: 1,
 		translations: {
 			he: {
-				name: 'על בסיס וויסקי',
-				description: [
-					'״הסנדק״',
-					'ויסקי, אמרטו',
-					'״ראסטי-נייל״',
-					'ויסקי, דראמבוי',
-					'״סאואר״',
-					'ויסקי / רום / טקילה',
-				],
+				name: 'וירג׳ין מוחיטו',
+				description: ['על בסיס ספרייט'],
 			},
 			en: {
-				name: 'Whiskey based',
-				description: [
-					'"The Godfather"',
-					'Whiskey, Amaretto',
-					'"Rusty-Nail"',
-					'Whiskey, Drambuie',
-					'"Sour"',
-					'Whiskey / Rum / Tequila',
-				],
+				name: 'Virgin Mojito',
+				description: ['Based on Sprite'],
 			},
 			ru: {
-				name: 'На основе виски',
-				description: [
-					'"The Godfather"',
-					'Виски, Амаретто',
-					'"Rusty-Nail"',
-					'Виски, Драмбой',
-					'"Sour"',
-					'Виски / Ром / Текила',
-				],
+				name: 'Верджин Мохито',
+				description: ['На основе спрайта'],
+			},
+		},
+		schemaVersion: 2,
+	},
+	{
+		_id: '65f000000000000000000244',
+		category: 'cocktails',
+		subcategory: 'signature',
+		price: '50',
+		available: true,
+		recommended: false,
+		sortOrder: 1,
+		translations: {
+			he: {
+				name: 'אורנג׳ Passoa',
+				description: ['ליקר פסיפלורה, מיץ תפוזים'],
+			},
+			en: {
+				name: 'Orange Passoa',
+				description: ['Passion fruit liqueur, orange juice'],
+			},
+			ru: {
+				name: 'Апельсиновый Пассоа',
+				description: ['Ликёр маракуйя, апельсиновый сок'],
 			},
 		},
 		schemaVersion: 2,
@@ -1135,21 +1043,46 @@ const SEED_PRICES = [
 	{
 		_id: '65f000000000000000000242',
 		category: 'desserts',
-		price: '35',
+		subcategory: 'cakes',
+		price: '50',
 		available: true,
-		recommended: false,
+		recommended: true,
 		sortOrder: 1,
 		translations: {
 			he: {
-				name: 'פאי קרם אגוזים / עוגת שוקולד נוטלה',
+				name: 'פאי קרם אגוזים',
 				description: [],
 			},
 			en: {
-				name: 'Walnut cream pie / Nutella sponge cake',
+				name: 'Walnut Cream Pie',
 				description: [],
 			},
 			ru: {
-				name: 'Ореховый пай / Нутелла торт',
+				name: 'Ореховый пай',
+				description: [],
+			},
+		},
+		schemaVersion: 2,
+	},
+	{
+		_id: '65f000000000000000000245',
+		category: 'desserts',
+		subcategory: 'cakes',
+		price: '50',
+		available: true,
+		recommended: false,
+		sortOrder: 2,
+		translations: {
+			he: {
+				name: 'עוגת שוקולד נוטלה',
+				description: [],
+			},
+			en: {
+				name: 'Nutella Sponge Cake',
+				description: [],
+			},
+			ru: {
+				name: 'Нутелла торт',
 				description: [],
 			},
 		},
@@ -1158,10 +1091,11 @@ const SEED_PRICES = [
 	{
 		_id: '65f000000000000000000243',
 		category: 'desserts',
-		price: '15',
+		subcategory: '',
+		price: '25',
 		available: true,
 		recommended: false,
-		sortOrder: 2,
+		sortOrder: 3,
 		translations: {
 			he: {
 				name: 'גלידה ״בן & גריס״',

@@ -548,6 +548,176 @@ textarea {
 	overflow-wrap: anywhere;
 }
 
+/* Sub-group quick-filter pills (e.g., Cocktails by spirit base) */
+.pub-sub-pills {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	-webkit-overflow-scrolling: touch;
+	scrollbar-width: none;
+	padding-block: 2px 12px;
+	margin-block-end: 4px;
+}
+
+.pub-sub-pills::-webkit-scrollbar {
+	display: none;
+}
+
+.pub-sub-pill {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding-block: 8px;
+	padding-inline: 14px;
+	border-radius: 999px;
+	border: 1px solid rgba(255, 255, 255, 0.16);
+	background: rgba(18, 13, 10, 0.72);
+	color: var(--pub-text-secondary);
+	font-family: var(--font-body);
+	font-size: 0.875rem;
+	font-weight: 600;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.pub-sub-pill:hover {
+	border-color: rgba(240, 185, 91, 0.45);
+	color: var(--pub-text-primary);
+}
+
+.pub-sub-pill.is-active {
+	background: rgba(240, 185, 91, 0.18);
+	border-color: rgba(240, 185, 91, 0.75);
+	color: var(--pub-accent-amber);
+}
+
+/* Smoked Oak Glass Stacked Sub-Group Cards */
+.pub-stack-grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 14px;
+}
+
+@media (min-width: 760px) {
+	.pub-stack-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: start;
+		gap: 16px;
+	}
+}
+
+.pub-stack-card {
+	background: var(--pub-surface);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+	border: 1px solid var(--pub-border);
+	border-radius: 16px;
+	overflow: hidden;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.pub-stack-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding-block: 11px;
+	padding-inline: 16px;
+	background: rgba(240, 185, 91, 0.08);
+	border-block-end: 1px solid rgba(240, 185, 91, 0.2);
+}
+
+.pub-stack-title {
+	margin: 0;
+	font-family: var(--font-display);
+	font-size: 1.0625rem;
+	font-weight: 700;
+	letter-spacing: 0.01em;
+	color: var(--pub-accent-amber);
+}
+
+.pub-stack-count {
+	flex: 0 0 auto;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 26px;
+	height: 24px;
+	padding-inline: 8px;
+	border-radius: 999px;
+	background: rgba(0, 0, 0, 0.42);
+	border: 1px solid rgba(240, 185, 91, 0.3);
+	color: var(--pub-text-secondary);
+	font-size: 0.8125rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.pub-stack-list {
+	display: flex;
+	flex-direction: column;
+}
+
+.pub-stack-row {
+	padding-block: 11px;
+	padding-inline: 16px;
+	border-block-end: 1px solid rgba(255, 255, 255, 0.08);
+	transition: background 140ms ease;
+}
+
+.pub-stack-row:last-child {
+	border-block-end: none;
+}
+
+.pub-stack-row.is-recommended {
+	border-inline-start: 3px solid var(--pub-accent-amber);
+	padding-inline-start: 13px;
+	background: rgba(240, 185, 91, 0.06);
+}
+
+.pub-stack-row.is-oos {
+	opacity: 0.7;
+}
+
+.pub-stack-row-top {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.pub-stack-row-name {
+	margin: 0;
+	font-family: var(--font-body);
+	font-size: 1rem;
+	font-weight: 700;
+	line-height: 1.35;
+	color: var(--pub-text-primary);
+	overflow-wrap: anywhere;
+}
+
+.pub-stack-row-desc {
+	margin-block-start: 4px;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.pub-stack-row-desc .pub-desc-line {
+	font-size: 0.875rem;
+	line-height: 1.45;
+	color: var(--pub-text-secondary);
+}
+
+.pub-dish-grid-after-stack {
+	margin-block-start: 14px;
+}
+
 /* Empty Filter Card */
 .pub-empty-card {
 	background: var(--pub-surface);

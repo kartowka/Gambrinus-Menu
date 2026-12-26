@@ -63,6 +63,115 @@ const CATEGORIES = [
 const CATEGORY_IDS = CATEGORIES.map((c) => c.id)
 const CATEGORY_ID_SET = new Set(CATEGORY_IDS)
 
+const SUBCATEGORIES = Object.assign(Object.create(null), {
+	cocktails: [
+		{
+			id: 'vodka',
+			labels: {
+				he: 'על בסיס וודקה',
+				en: 'Vodka Based',
+				ru: 'На основе водки',
+			},
+		},
+		{
+			id: 'rum',
+			labels: {
+				he: 'על בסיס רום',
+				en: 'Rum Based',
+				ru: 'На основе рома',
+			},
+		},
+		{
+			id: 'gin',
+			labels: {
+				he: 'על בסיס ג׳ין',
+				en: 'Gin Based',
+				ru: 'На основе джина',
+			},
+		},
+		{
+			id: 'tequila',
+			labels: {
+				he: 'על בסיס טקילה',
+				en: 'Tequila Based',
+				ru: 'На основе текилы',
+			},
+		},
+		{
+			id: 'whiskey',
+			labels: {
+				he: 'על בסיס וויסקי',
+				en: 'Whiskey Based',
+				ru: 'На основе виски',
+			},
+		},
+		{
+			id: 'cream',
+			labels: {
+				he: 'על בסיס שמנת מתוקה',
+				en: 'Cream Based',
+				ru: 'На основе сливок',
+			},
+		},
+		{
+			id: 'campari',
+			labels: {
+				he: 'על בסיס קמפרי',
+				en: 'Campari Based',
+				ru: 'На основе Кампари',
+			},
+		},
+		{
+			id: 'non_alcoholic',
+			labels: {
+				he: 'ללא אלכוהול',
+				en: 'Non-Alcoholic',
+				ru: 'Без алкоголя',
+			},
+		},
+		{
+			id: 'signature',
+			labels: {
+				he: 'מיוחדים',
+				en: 'Signature',
+				ru: 'Фирменные',
+			},
+		},
+	],
+	desserts: [
+		{
+			id: 'cakes',
+			labels: {
+				he: 'עוגות ומאפים',
+				en: 'Cakes & Pies',
+				ru: 'Торты и пироги',
+			},
+		},
+	],
+})
+
+function getSubcategoriesForCategory(category) {
+	if (typeof category !== 'string' || !SUBCATEGORIES[category]) {
+		return []
+	}
+	return SUBCATEGORIES[category]
+}
+
+function isValidSubcategory(category, subcategory) {
+	if (typeof subcategory !== 'string' || !subcategory) {
+		return false
+	}
+	const list = getSubcategoriesForCategory(category)
+	return list.some((s) => s.id === subcategory)
+}
+
+function getSubcategoryLabel(category, subcategory, lang = 'en') {
+	const safeLang = resolveLang(lang, 'en')
+	const list = getSubcategoriesForCategory(category)
+	const found = list.find((s) => s.id === subcategory)
+	return found ? found.labels[safeLang] || found.labels.en : ''
+}
+
 const DEFAULT_CONTACT = Object.freeze({
 	tel: '+972-8-8655719',
 	telDisplay: '08-8655719',
@@ -256,6 +365,10 @@ module.exports = {
 	CATEGORIES,
 	CATEGORY_IDS,
 	CATEGORY_ID_SET,
+	SUBCATEGORIES,
+	getSubcategoriesForCategory,
+	isValidSubcategory,
+	getSubcategoryLabel,
 	DEFAULT_CONTACT,
 	UI,
 	ICONS,

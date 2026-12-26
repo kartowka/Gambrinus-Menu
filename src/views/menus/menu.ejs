@@ -64,8 +64,95 @@
 			<h2 class="pub-cat-heading"><%= group.labels[lang] %></h2>
 			<span class="pub-cat-count" data-section-count><%= visibleCount %> <%= ui.itemsCountLabel %></span>
 		</div>
-		<div class="pub-dish-grid">
-			<% group.items.forEach((item) => { %>
+		<% const hasSubgroups = Array.isArray(group.subgroups) && group.subgroups.length > 0 %>
+		<% const standaloneList = hasSubgroups ? (group.standaloneItems || []) : group.items %>
+		<% if (hasSubgroups && group.subgroups.length >= 2) { %>
+		<div class="pub-sub-pills" role="group" aria-label="<%= group.labels[lang] %>">
+			<button
+				type="button"
+				class="pub-sub-pill is-active"
+				data-sub-filter="all"
+				aria-pressed="true"
+			><%= ui.allFilter %></button>
+			<% group.subgroups.forEach((sg) => { %>
+			<button
+				type="button"
+				class="pub-sub-pill"
+				data-sub-filter="<%= sg.id %>"
+				aria-pressed="false"
+			><%= sg.labels[lang] %></button>
+			<% }) %>
+		</div>
+		<% } %>
+		<% if (hasSubgroups) { %>
+		<div class="pub-stack-grid">
+			<% group.subgroups.forEach((sg) => { %>
+			<%
+				const sgVisibleCount = sectionMatchesCat
+					? sg.items.filter((it) => !initialRec || it.recommended === true).length
+					: 0
+				const sgHidden = !sectionMatchesCat || sgVisibleCount === 0
+			%>
+			<div
+				class="pub-stack-card"
+				data-subgroup-card="<%= sg.id %>"
+				<% if (sgHidden) { %>hidden<% } %>
+			>
+				<div class="pub-stack-header">
+					<h3 class="pub-stack-title"><%= sg.labels[lang] %></h3>
+					<span class="pub-stack-count" data-subgroup-count><%= sgVisibleCount %></span>
+				</div>
+				<div class="pub-stack-list">
+					<% sg.items.forEach((item) => { %>
+					<%
+						const itemName = helpers.getItemName(item, lang)
+						const oos = helpers.isOutOfStock(item)
+						const formattedPrice = helpers.formatPrice(item)
+						const descLines = helpers.getItemDescriptions(item, lang)
+						const isRec = item.recommended === true
+						const itemHidden = !sectionMatchesCat || (initialRec && !isRec)
+					%>
+					<article
+						class="pub-stack-row<%= isRec ? ' is-recommended' : '' %><%= oos ? ' is-oos' : '' %>"
+						data-dish-card
+						data-category="<%= group.id %>"
+						data-subgroup="<%= sg.id %>"
+						data-recommended="<%= isRec ? '1' : '0' %>"
+						<% if (itemHidden) { %>hidden<% } %>
+					>
+						<div class="pub-stack-row-top">
+							<div class="pub-dish-title-block">
+								<h4 class="pub-stack-row-name"><%= itemName %></h4>
+								<% if (isRec) { %>
+								<span class="pub-badge-rec">
+									<%- icons.star %>
+									<span><%= ui.recBadge %></span>
+								</span>
+								<% } %>
+							</div>
+							<% if (oos) { %>
+							<span class="pub-badge-oos"><%= ui.outOfStock %></span>
+							<% } else if (formattedPrice) { %>
+							<span class="pub-price-value" dir="ltr"><%= formattedPrice %></span>
+							<% } %>
+						</div>
+						<% if (descLines.length > 0) { %>
+						<div class="pub-stack-row-desc">
+							<% for (let i = 0; i < descLines.length; i += 1) { %>
+							<p class="pub-desc-line"><%= descLines[i] %></p>
+							<% } %>
+						</div>
+						<% } %>
+					</article>
+					<% }) %>
+				</div>
+			</div>
+			<% }) %>
+		</div>
+		<% } %>
+		<% if (standaloneList.length > 0) { %>
+		<div class="pub-dish-grid<%= hasSubgroups ? ' pub-dish-grid-after-stack' : '' %>">
+			<% standaloneList.forEach((item) => { %>
 			<%
 				const itemName = helpers.getItemName(item, lang)
 				const oos = helpers.isOutOfStock(item)
@@ -114,6 +201,7 @@
 			</article>
 			<% }) %>
 		</div>
+		<% } %>
 	</section>
 	<% }) %>
 	<section

@@ -265,16 +265,17 @@ function buildLegacyHomepage() {
 async function createSeededContext({
 	isProd = false,
 	homepage = buildLegacyHomepage(),
+	prices = null,
 	rateLimiter = createLoginRateLimiter(),
 	isReady = () => true,
 } = {}) {
-	const [adminHash, viewerHash, prices] = await Promise.all([
+	const [adminHash, viewerHash, defaultPrices] = await Promise.all([
 		hashPassword(ADMIN_PASSWORD),
 		hashPassword(VIEWER_PASSWORD),
-		buildSeedPrices(),
+		prices ? Promise.resolve(prices) : buildSeedPrices(),
 	])
 	const repo = createMemoryRepository({
-		prices,
+		prices: defaultPrices,
 		homepage,
 		users: [
 			{
@@ -1409,6 +1410,251 @@ describe('HTTP Integration: /healthz readiness probe for zero-downtime deploys',
 			assert.equal(drainRes.status, 503)
 			assert.equal(drainRes.headers.get('cache-control'), 'no-store')
 			assert.equal(await drainRes.text(), 'not ready')
+		} finally {
+			await ctx.close()
+		}
+	})
+})
+
+describe('HTTP Integration: Stacked sub-groups, prefill ?cat=&sub=, and 1-tap toggle API', () => {
+	it('renders stacked sub-groups on public menu, keeps standalone desserts separate, and enforces auth/CSRF/RBAC on 1-tap toggle', async () => {
+		const ctx = await createSeededContext({
+			prices: [
+				{
+					_id: '65f000000000000000000801',
+					category: 'cocktails',
+					subcategory: 'vodka',
+					price: '50',
+					available: true,
+					recommended: true,
+					sortOrder: 1,
+					translations: {
+						he: { name: 'רפסודיה', description: ['וודקה, פטל'] },
+						en: { name: 'Rhapsody', description: ['Vodka, raspberry'] },
+						ru: { name: 'Рапсодия', description: ['Водка, малина'] },
+					},
+					schemaVersion: 2,
+				},
+				{
+					_id: '65f000000000000000000802',
+					category: 'cocktails',
+					subcategory: 'rum',
+					price: '50',
+					available: true,
+					recommended: false,
+					sortOrder: 1,
+					translations: {
+						he: { name: 'מוחיטו', description: ['רום, נענע'] },
+						en: { name: 'Mojito', description: ['Rum, mint'] },
+						ru: { name: 'Мохито', description: ['Ром, мята'] },
+					},
+					schemaVersion: 2,
+				},
+				{
+					_id: '65f000000000000000000803',
+					category: 'desserts',
+					subcategory: 'cakes',
+					price: '50',
+					available: true,
+					recommended: false,
+					sortOrder: 1,
+					translations: {
+						he: { name: 'פאי קרם אגוזים', description: [] },
+						en: { name: 'Walnut Cream Pie', description: [] },
+						ru: { name: 'Ореховый пай', description: [] },
+					},
+					schemaVersion: 2,
+				},
+				{
+					_id: '65f000000000000000000804',
+					category: 'desserts',
+					subcategory: '',
+					price: '25',
+					available: true,
+					recommended: false,
+					sortOrder: 2,
+					translations: {
+						he: { name: 'גלידה בן & גריס', description: ['שוקולד בראוניס'] },
+						en: { name: "Ben & Jerry's ice cream", description: ['Chocolate Brownies'] },
+						ru: { name: "Мороженое Ben & Jerry's", description: ['Chocolate Brownies'] },
+					},
+					schemaVersion: 2,
+				},
+			],
+		})
+
+		try {
+			// Public menu renders stacked cards + sub-group filter pills for cocktails and stacked cakes + standalone ice cream for desserts
+			const pubRes = await fetch(`${ctx.baseUrl}/menu-english`)
+			assert.equal(pubRes.status, 200)
+			const pubHtml = await pubRes.text()
+			assert.ok(pubHtml.includes('data-sub-filter="vodka"'))
+			assert.ok(pubHtml.includes('data-sub-filter="rum"'))
+			assert.ok(pubHtml.includes('data-subgroup-card="vodka"'))
+			assert.ok(pubHtml.includes('data-subgroup-card="cakes"'))
+			assert.ok(pubHtml.includes('Walnut Cream Pie'))
+			assert.ok(pubHtml.includes('Ben &amp; Jerry&#39;s ice cream'))
+
+			// Unauthenticated toggle is rejected
+			const unauthToggle = await fetch(
+				`${ctx.baseUrl}/edit_products/65f000000000000000000802/toggle`,
+				{
+					method: 'POST',
+					headers: {
+						'content-type': 'application/x-www-form-urlencoded',
+						accept: 'application/json',
+					},
+					body: 'field=recommended',
+					redirect: 'manual',
+				}
+			)
+			assert.equal(unauthToggle.status, 401)
+
+			// Viewer role is denied with 403 on 1-tap toggle (RBAC)
+			const viewerJar = new CookieJar()
+			await loginAs(ctx.baseUrl, viewerJar, VIEWER_USERNAME, VIEWER_PASSWORD)
+			const { res: viewerLogoutRes } = await fetchWithJar(
+				ctx.baseUrl,
+				viewerJar,
+				'/logout'
+			)
+			const viewerCsrf = extractCsrfToken(await viewerLogoutRes.text())
+			const { res: viewerToggleRes } = await fetchWithJar(
+				ctx.baseUrl,
+				viewerJar,
+				'/edit_products/65f000000000000000000802/toggle',
+				{
+					method: 'POST',
+					headers: {
+						'content-type': 'application/x-www-form-urlencoded',
+						accept: 'application/json',
+					},
+					body: encodeFormFields([
+						['_csrf', viewerCsrf],
+						['field', 'recommended'],
+					]),
+				}
+			)
+			assert.equal(viewerToggleRes.status, 403)
+
+			// Login as admin
+			const jar = new CookieJar()
+			await loginAs(ctx.baseUrl, jar, ADMIN_USERNAME, ADMIN_PASSWORD)
+
+			// Prefill /add_product?cat=cocktails&sub=vodka
+			const { res: addPageRes } = await fetchWithJar(
+				ctx.baseUrl,
+				jar,
+				'/add_product?cat=cocktails&sub=vodka'
+			)
+			assert.equal(addPageRes.status, 200)
+			const addPageHtml = await addPageRes.text()
+			assert.ok(addPageHtml.includes('value="cocktails" selected'))
+			assert.ok(addPageHtml.includes('value="vodka"'))
+			assert.ok(addPageHtml.includes('selected'))
+
+			// Get CSRF token from /edit_products and verify stacked group accordion rendered
+			const { res: listRes } = await fetchWithJar(
+				ctx.baseUrl,
+				jar,
+				'/edit_products'
+			)
+			assert.equal(listRes.status, 200)
+			const listHtml = await listRes.text()
+			assert.ok(listHtml.includes('data-subgroup-group'))
+			assert.ok(listHtml.includes('Vodka Based'))
+			assert.ok(listHtml.includes('Cakes &amp; Pies'))
+			const csrf = extractCsrfToken(listHtml)
+
+			// 1-tap JSON toggle: recommended false -> true
+			const { res: recToggleRes } = await fetchWithJar(
+				ctx.baseUrl,
+				jar,
+				'/edit_products/65f000000000000000000802/toggle',
+				{
+					method: 'POST',
+					headers: {
+						'content-type': 'application/x-www-form-urlencoded',
+						accept: 'application/json',
+					},
+					body: encodeFormFields([
+						['_csrf', csrf],
+						['field', 'recommended'],
+					]),
+				}
+			)
+			assert.equal(recToggleRes.status, 200)
+			const recJson = await recToggleRes.json()
+			assert.equal(recJson.ok, true)
+			assert.equal(recJson.field, 'recommended')
+			assert.equal(recJson.recommended, true)
+
+			// 1-tap JSON toggle: available true -> false (out of stock, price preserved in DB)
+			const { res: availToggleRes } = await fetchWithJar(
+				ctx.baseUrl,
+				jar,
+				'/edit_products/65f000000000000000000802/toggle',
+				{
+					method: 'POST',
+					headers: {
+						'content-type': 'application/x-www-form-urlencoded',
+						accept: 'application/json',
+					},
+					body: encodeFormFields([
+						['_csrf', csrf],
+						['field', 'available'],
+					]),
+				}
+			)
+			assert.equal(availToggleRes.status, 200)
+			const availJson = await availToggleRes.json()
+			assert.equal(availJson.ok, true)
+			assert.equal(availJson.available, false)
+			assert.equal(availJson.priceText, '')
+			const stored = await ctx.repo.getPriceById('65f000000000000000000802')
+			assert.equal(stored.available, false)
+			assert.equal(stored.price, '50')
+
+			// Invalid field returns 400
+			const { res: badFieldRes } = await fetchWithJar(
+				ctx.baseUrl,
+				jar,
+				'/edit_products/65f000000000000000000802/toggle',
+				{
+					method: 'POST',
+					headers: {
+						'content-type': 'application/x-www-form-urlencoded',
+						accept: 'application/json',
+					},
+					body: encodeFormFields([
+						['_csrf', csrf],
+						['field', 'price'],
+					]),
+				}
+			)
+			assert.equal(badFieldRes.status, 400)
+
+			// Non-JSON progressive fallback redirects to /edit_products
+			const { res: htmlToggleRes } = await fetchWithJar(
+				ctx.baseUrl,
+				jar,
+				'/edit_products/65f000000000000000000802/toggle',
+				{
+					method: 'POST',
+					headers: {
+						'content-type': 'application/x-www-form-urlencoded',
+						accept: 'text/html',
+					},
+					body: encodeFormFields([
+						['_csrf', csrf],
+						['field', 'available'],
+					]),
+				}
+			)
+			assert.equal(htmlToggleRes.status, 302)
+			assert.equal(htmlToggleRes.headers.get('location'), '/edit_products')
+			const restored = await ctx.repo.getPriceById('65f000000000000000000802')
+			assert.equal(restored.available, true)
 		} finally {
 			await ctx.close()
 		}

@@ -34,6 +34,12 @@ const PriceSchema = new Schema(
 			enum: CATEGORIES,
 			index: true,
 		},
+		subcategory: {
+			type: String,
+			default: '',
+			trim: true,
+			index: true,
+		},
 		price: {
 			type: String,
 			default: '',

@@ -1,10 +1,17 @@
 const asyncHandler = require('../lib/async_handler')
-const { CATEGORIES, ICONS } = require('../lib/i18n')
+const {
+	CATEGORIES,
+	CATEGORY_ID_SET,
+	ICONS,
+	SUBCATEGORIES,
+	isValidSubcategory,
+} = require('../lib/i18n')
 const {
 	compareItems,
 	computeMenuStats,
 	formatPrice,
 	getItemName,
+	groupItemsByCategory,
 	isOutOfStock,
 } = require('../lib/menu_helpers')
 const {
@@ -33,10 +40,22 @@ function getCategoryLabel(categoryId) {
 	return CATEGORY_LABEL_MAP.get(categoryId) || 'Uncategorized'
 }
 
-function createEmptyDishDraft() {
+function createEmptyDishDraft(defaults = {}) {
+	const rawCat =
+		typeof defaults.category === 'string'
+			? defaults.category.trim().toLowerCase()
+			: ''
+	const category = CATEGORY_ID_SET.has(rawCat) ? rawCat : 'starters'
+	const rawSub =
+		typeof defaults.subcategory === 'string'
+			? defaults.subcategory.trim().toLowerCase()
+			: ''
+	const subcategory = isValidSubcategory(category, rawSub) ? rawSub : ''
+
 	return {
 		id: '',
-		category: 'starters',
+		category,
+		subcategory,
 		price: '',
 		available: true,
 		recommended: false,
@@ -156,11 +175,18 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 			return compareItems(a, b)
 		})
 		const stats = computeMenuStats(items)
+		const groupedCategories = groupItemsByCategory(items)
+		const uncategorizedItems = items.filter(
+			(it) => !CATEGORY_ID_SET.has(it.category)
+		)
 		res.render('edit_products', {
 			user: req.user.username,
 			items,
+			groupedCategories,
+			uncategorizedItems,
 			stats,
 			categories: CATEGORIES,
+			subcategories: SUBCATEGORIES,
 			getCategoryLabel,
 			icons: ICONS,
 			isOutOfStock,
@@ -168,6 +194,66 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 			getItemName,
 			activeNav: 'products',
 		})
+	})
+
+	const handleToggleProduct = asyncHandler(async (req, res) => {
+		const id = typeof req.params.id === 'string' ? req.params.id.trim() : ''
+		const field =
+			req.body && typeof req.body.field === 'string'
+				? req.body.field.trim()
+				: ''
+		const wantsJson =
+			(req.get('accept') || '').includes('application/json') ||
+			req.get('x-requested-with') === 'XMLHttpRequest'
+
+		if (!isValidObjectId(id)) {
+			if (wantsJson) {
+				return res.status(404).json({ ok: false, error: 'Dish not found.' })
+			}
+			res.setFlash('error', 'Invalid dish identifier.')
+			return res.redirect('/edit_products')
+		}
+
+		if (field !== 'recommended' && field !== 'available') {
+			if (wantsJson) {
+				return res.status(400).json({ ok: false, error: 'Invalid toggle field.' })
+			}
+			res.setFlash('error', 'Invalid update field.')
+			return res.redirect('/edit_products')
+		}
+
+		const updated = await repo.togglePriceField(id, field)
+		if (!updated) {
+			if (wantsJson) {
+				return res.status(404).json({ ok: false, error: 'Dish not found.' })
+			}
+			res.setFlash('error', 'Dish not found.')
+			return res.redirect('/edit_products')
+		}
+
+		if (wantsJson) {
+			return res.json({
+				ok: true,
+				id: updated.id,
+				field,
+				value: updated[field],
+				available: updated.available,
+				recommended: updated.recommended,
+				priceText: isOutOfStock(updated) ? '' : formatPrice(updated),
+			})
+		}
+
+		res.setFlash(
+			'success',
+			field === 'recommended'
+				? updated.recommended
+					? 'Marked as recommended.'
+					: 'Removed from recommended.'
+				: updated.available
+					? 'Marked as in stock.'
+					: 'Marked as out of stock.'
+		)
+		return res.redirect('/edit_products')
 	})
 
 	async function deleteProductById(deleteId, res) {
@@ -200,11 +286,16 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 	})
 
 	function renderAddProduct(req, res) {
+		const qCat =
+			req.query && typeof req.query.cat === 'string' ? req.query.cat : ''
+		const qSub =
+			req.query && typeof req.query.sub === 'string' ? req.query.sub : ''
 		res.render('add_product', {
 			user: req.user.username,
-			item: createEmptyDishDraft(),
+			item: createEmptyDishDraft({ category: qCat, subcategory: qSub }),
 			errors: [],
 			categories: CATEGORIES,
+			subcategories: SUBCATEGORIES,
 			icons: ICONS,
 			formAction: '/add_product',
 			submitLabel: 'Create Dish',
@@ -221,6 +312,7 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 				item: { id: '', ...result.value },
 				errors: result.errors,
 				categories: CATEGORIES,
+				subcategories: SUBCATEGORIES,
 				icons: ICONS,
 				formAction: '/add_product',
 				submitLabel: 'Create Dish',
@@ -260,6 +352,7 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 			item,
 			errors: [],
 			categories: CATEGORIES,
+			subcategories: SUBCATEGORIES,
 			icons: ICONS,
 			formAction: `/edit_products/${item.id}`,
 			submitLabel: 'Save Changes',
@@ -296,6 +389,7 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 				item: { ...result.value, id: existing.id, _id: existing.id },
 				errors: result.errors,
 				categories: CATEGORIES,
+				subcategories: SUBCATEGORIES,
 				icons: ICONS,
 				formAction: `/edit_products/${existing.id}`,
 				submitLabel: 'Save Changes',
@@ -361,6 +455,7 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 		handleLogout,
 		renderDashboard,
 		renderProductsList,
+		handleToggleProduct,
 		handleDeleteProduct,
 		handleDeleteProductByParam,
 		renderAddProduct,

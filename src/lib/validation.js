@@ -1,4 +1,9 @@
-const { CATEGORY_ID_SET, DEFAULT_CONTACT } = require('./i18n')
+const {
+	CATEGORY_ID_SET,
+	DEFAULT_CONTACT,
+	getSubcategoriesForCategory,
+	isValidSubcategory,
+} = require('./i18n')
 const { deriveTelShow } = require('./menu_helpers')
 const { OUT_OF_STOCK_PATTERN } = require('./schema_normalizer')
 
@@ -179,6 +184,26 @@ function validateDishInput(body) {
 		}
 	}
 
+	let subcategory = ''
+	if (
+		safeBody.subcategory !== undefined &&
+		safeBody.subcategory !== null &&
+		safeBody.subcategory !== ''
+	) {
+		if (typeof safeBody.subcategory !== 'string') {
+			errors.push('Sub-group must be a valid text selection.')
+		} else {
+			const trimmedSub = safeBody.subcategory.trim().toLowerCase()
+			if (trimmedSub) {
+				if (isValidSubcategory(category, trimmedSub)) {
+					subcategory = trimmedSub
+				} else if (getSubcategoriesForCategory(category).length > 0) {
+					errors.push('Please select a valid sub-group for this category.')
+				}
+			}
+		}
+	}
+
 	const available = parseBooleanField(safeBody.available, true)
 	const recommended = parseBooleanField(safeBody.recommended, false)
 
@@ -305,6 +330,7 @@ function validateDishInput(body) {
 		errors,
 		value: {
 			category,
+			subcategory,
 			price,
 			available,
 			recommended,

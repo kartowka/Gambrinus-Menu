@@ -1,4 +1,10 @@
-const { CATEGORIES, CATEGORY_IDS, resolveLang } = require('./i18n')
+const {
+	CATEGORIES,
+	CATEGORY_IDS,
+	getSubcategoriesForCategory,
+	isValidSubcategory,
+	resolveLang,
+} = require('./i18n')
 const {
 	OUT_OF_STOCK_PATTERN,
 	normalizeCategoryTag,
@@ -131,10 +137,33 @@ function groupItemsByCategory(items = []) {
 	return CATEGORIES.map((cat) => {
 		const list = buckets.get(cat.id) || []
 		list.sort(compareItems)
+
+		const subDefs = getSubcategoriesForCategory(cat.id)
+		const subBuckets = new Map(subDefs.map((s) => [s.id, []]))
+		const standaloneItems = []
+
+		for (const item of list) {
+			if (item.subcategory && isValidSubcategory(cat.id, item.subcategory)) {
+				subBuckets.get(item.subcategory).push(item)
+			} else {
+				standaloneItems.push(item)
+			}
+		}
+
+		const subgroups = subDefs
+			.map((s) => ({
+				id: s.id,
+				labels: s.labels,
+				items: subBuckets.get(s.id) || [],
+			}))
+			.filter((s) => s.items.length > 0)
+
 		return {
 			id: cat.id,
 			labels: cat.labels,
 			items: list,
+			subgroups,
+			standaloneItems,
 		}
 	})
 }

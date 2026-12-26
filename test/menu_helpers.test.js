@@ -180,6 +180,78 @@ describe('menu_helpers.groupItemsByCategory & computeMenuStats', () => {
 		assert.ok(compareItems(sampleItems[1], sampleItems[0]) < 0)
 	})
 
+	it('separates sub-grouped items in canonical SUBCATEGORIES order from standaloneItems', () => {
+		const mixed = [
+			{
+				id: 'c1',
+				category: 'cocktails',
+				subcategory: 'rum',
+				price: '50',
+				available: true,
+				recommended: true,
+				sortOrder: 1,
+			},
+			{
+				id: 'c2',
+				category: 'cocktails',
+				subcategory: 'vodka',
+				price: '50',
+				available: true,
+				recommended: false,
+				sortOrder: 1,
+			},
+			{
+				id: 'd1',
+				category: 'desserts',
+				subcategory: 'cakes',
+				price: '50',
+				available: true,
+				recommended: false,
+				sortOrder: 2,
+			},
+			{
+				id: 'd2',
+				category: 'desserts',
+				subcategory: 'cakes',
+				price: '50',
+				available: true,
+				recommended: true,
+				sortOrder: 1,
+			},
+			{
+				id: 'd3',
+				category: 'desserts',
+				subcategory: '',
+				price: '25',
+				available: true,
+				recommended: false,
+				sortOrder: 3,
+			},
+		]
+
+		const groups = groupItemsByCategory(mixed)
+		const cocktails = groups.find((g) => g.id === 'cocktails')
+		assert.deepEqual(
+			cocktails.subgroups.map((sg) => sg.id),
+			['vodka', 'rum']
+		)
+		assert.equal(cocktails.standaloneItems.length, 0)
+
+		const desserts = groups.find((g) => g.id === 'desserts')
+		assert.deepEqual(
+			desserts.subgroups.map((sg) => sg.id),
+			['cakes']
+		)
+		assert.deepEqual(
+			desserts.subgroups[0].items.map((it) => it.id),
+			['d2', 'd1']
+		)
+		assert.deepEqual(
+			desserts.standaloneItems.map((it) => it.id),
+			['d3']
+		)
+	})
+
 	it('computes accurate total, recommended, outOfStock, available, and per-category stats', () => {
 		const stats = computeMenuStats(sampleItems)
 		assert.equal(stats.total, 5)

@@ -1,4 +1,8 @@
-const { CATEGORY_ID_SET, DEFAULT_CONTACT } = require('./i18n')
+const {
+	CATEGORY_ID_SET,
+	DEFAULT_CONTACT,
+	isValidSubcategory,
+} = require('./i18n')
 
 const LEGACY_PRICE_FIELDS = Object.freeze([
 	'product',
@@ -99,6 +103,7 @@ function normalizePriceDoc(raw) {
 			id: '',
 			_id: '',
 			category: 'uncategorized',
+			subcategory: '',
 			isLegacyCategory: true,
 			price: '',
 			available: false,
@@ -121,6 +126,11 @@ function normalizePriceDoc(raw) {
 			? raw.category
 			: raw.tag
 	const { category, isLegacyCategory } = normalizeCategoryTag(rawTag)
+	const rawSub =
+		typeof raw.subcategory === 'string'
+			? raw.subcategory.trim().toLowerCase()
+			: ''
+	const subcategory = isValidSubcategory(category, rawSub) ? rawSub : ''
 
 	const rawPrice =
 		typeof raw.price === 'string'
@@ -148,6 +158,7 @@ function normalizePriceDoc(raw) {
 		id,
 		_id: id,
 		category,
+		subcategory,
 		isLegacyCategory,
 		price,
 		available,
@@ -272,6 +283,7 @@ function buildPriceMigrationOp(raw) {
 	const op = {
 		$set: {
 			category: normalized.category,
+			subcategory: normalized.subcategory,
 			price: normalized.price,
 			available: normalized.available,
 			recommended: normalized.recommended,

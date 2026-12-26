@@ -12,7 +12,9 @@
     "lint": "eslint src scripts",
     "test": "node --test",
     "migrate:v2": "node scripts/migrate-v2.js",
-    "migrate:v2:dry": "node scripts/migrate-v2.js --dry-run"
+    "migrate:v2:dry": "node scripts/migrate-v2.js --dry-run",
+    "migrate:split-items": "node scripts/split-grouped-items.js",
+    "migrate:split-items:dry": "node scripts/split-grouped-items.js --dry-run"
   },
   "repository": {
     "type": "git",

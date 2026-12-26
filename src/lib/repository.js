@@ -62,6 +62,7 @@ function createMongoRepository() {
 		async createPrice(v2Data) {
 			const created = await Price.create({
 				category: v2Data.category,
+				subcategory: v2Data.subcategory || '',
 				price: v2Data.price,
 				available: v2Data.available,
 				recommended: v2Data.recommended,
@@ -81,6 +82,7 @@ function createMongoRepository() {
 				{
 					$set: {
 						category: v2Data.category,
+						subcategory: v2Data.subcategory || '',
 						price: v2Data.price,
 						available: v2Data.available,
 						recommended: v2Data.recommended,
@@ -91,6 +93,31 @@ function createMongoRepository() {
 					$unset: PRICE_LEGACY_UNSET,
 				},
 				{ new: true, runValidators: true, strict: false }
+			).lean()
+			return updated ? normalizePriceDoc(updated) : null
+		},
+
+		async togglePriceField(id, field) {
+			if (
+				!isValidObjectId(id) ||
+				(field !== 'recommended' && field !== 'available')
+			) {
+				return null
+			}
+			const existing = await Price.findById(id).lean()
+			if (!existing) {
+				return null
+			}
+			const norm = normalizePriceDoc(existing)
+			const nextValue = !norm[field]
+			const updated = await Price.findByIdAndUpdate(
+				id,
+				{
+					$set: {
+						[field]: nextValue,
+					},
+				},
+				{ new: true, strict: false }
 			).lean()
 			return updated ? normalizePriceDoc(updated) : null
 		},
@@ -225,6 +252,7 @@ function createMemoryRepository({
 			const doc = {
 				_id: id,
 				category: v2Data.category,
+				subcategory: v2Data.subcategory || '',
 				price: v2Data.price,
 				available: v2Data.available,
 				recommended: v2Data.recommended,
@@ -249,6 +277,7 @@ function createMemoryRepository({
 			const updated = {
 				_id: id,
 				category: v2Data.category,
+				subcategory: v2Data.subcategory || '',
 				price: v2Data.price,
 				available: v2Data.available,
 				recommended: v2Data.recommended,
@@ -256,6 +285,27 @@ function createMemoryRepository({
 				translations: deepClone(v2Data.translations),
 				schemaVersion: 2,
 				createdAt: existing.createdAt || new Date().toISOString(),
+				updatedAt: new Date().toISOString(),
+			}
+			priceStore.set(id, updated)
+			return normalizePriceDoc(deepClone(updated))
+		},
+
+		async togglePriceField(id, field) {
+			if (
+				!isValidObjectId(id) ||
+				(field !== 'recommended' && field !== 'available')
+			) {
+				return null
+			}
+			const existing = priceStore.get(id)
+			if (!existing) {
+				return null
+			}
+			const norm = normalizePriceDoc(deepClone(existing))
+			const updated = {
+				...existing,
+				[field]: !norm[field],
 				updatedAt: new Date().toISOString(),
 			}
 			priceStore.set(id, updated)

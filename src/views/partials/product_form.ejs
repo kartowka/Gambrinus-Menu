@@ -10,7 +10,10 @@
 	const isAvailable = item && item.available !== false;
 	const isRecommended = Boolean(item && item.recommended === true);
 	const selectedCategory = item && typeof item.category === 'string' ? item.category : '';
+	const selectedSubcategory = item && typeof item.subcategory === 'string' ? item.subcategory : '';
 	const hasValidCategory = categories.some((c) => c.id === selectedCategory);
+	const subMap = (typeof subcategories === 'object' && subcategories) || {};
+	const initialSubList = Array.isArray(subMap[selectedCategory]) ? subMap[selectedCategory] : [];
 	const sortOrderVal = item && Number.isFinite(Number(item.sortOrder)) ? item.sortOrder : 0;
 	const langPanels = [
 		{
@@ -103,6 +106,32 @@
 					placeholder="e.g. 50 or 100/170"
 				/>
 				<span class="adm-hint">Single (50) or dual portion (100/170). Preserved when out of stock.</span>
+			</div>
+		</div>
+
+		<div
+			class="adm-field-grid is-two adm-mt-md"
+			id="dish-subcategory-wrap"
+			<% if (initialSubList.length === 0) { %>hidden<% } %>
+		>
+			<div class="adm-field">
+				<label class="adm-label" for="dish-subcategory">
+					Sub-group <span class="adm-label-opt">(optional)</span>
+				</label>
+				<select id="dish-subcategory" name="subcategory" class="adm-select">
+					<option value="" <%= !selectedSubcategory ? 'selected' : '' %>>None (Standalone item)</option>
+					<% Object.keys(subMap).forEach(function (catKey) { %>
+						<% (subMap[catKey] || []).forEach(function (sg) { %>
+					<option
+						value="<%= sg.id %>"
+						data-sub-cat="<%= catKey %>"
+						<%= selectedCategory === catKey && selectedSubcategory === sg.id ? 'selected' : '' %>
+						<% if (selectedCategory !== catKey) { %>hidden disabled<% } %>
+					><%= sg.labels.en %> — <%= sg.labels.he %></option>
+						<% }); %>
+					<% }); %>
+				</select>
+				<span class="adm-hint">Groups items into a stacked card on the menu (e.g. Vodka Based, Cakes &amp; Pies).</span>
 			</div>
 		</div>
 

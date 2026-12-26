@@ -68,6 +68,14 @@ function createAdminRoutes({
 		controller.handleDeleteProductByParam
 	)
 
+	router.post(
+		'/edit_products/:id/toggle',
+		auth.allowIfLoggedin,
+		auth.grantAccess('updateAny', 'price_settings'),
+		csrf.verifyCsrf,
+		controller.handleToggleProduct
+	)
+
 	router
 		.route('/edit_products/:id')
 		.get(

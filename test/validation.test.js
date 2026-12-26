@@ -164,6 +164,7 @@ describe('validation.validateDishInput', () => {
 			'recommended',
 			'schemaVersion',
 			'sortOrder',
+			'subcategory',
 			'translations',
 		])
 		assert.equal(res1.value.schemaVersion, 2)
@@ -174,6 +175,60 @@ describe('validation.validateDishInput', () => {
 		const res2 = validateDishInput(withProto)
 		assert.equal(res2.ok, true)
 		assert.equal(({}).polluted, undefined)
+	})
+
+	it('validates subcategory against the selected category and clears it on flat categories', () => {
+		const validCocktail = validateDishInput({
+			category: 'cocktails',
+			subcategory: 'vodka',
+			price: '50',
+			he_name: 'רפסודיה',
+		})
+		assert.equal(validCocktail.ok, true)
+		assert.equal(validCocktail.value.subcategory, 'vodka')
+
+		const validCake = validateDishInput({
+			category: 'desserts',
+			subcategory: 'cakes',
+			price: '50',
+			he_name: 'פאי קרם אגוזים',
+		})
+		assert.equal(validCake.ok, true)
+		assert.equal(validCake.value.subcategory, 'cakes')
+
+		const standaloneDessert = validateDishInput({
+			category: 'desserts',
+			subcategory: '',
+			price: '25',
+			he_name: 'גלידה בן & גריס',
+		})
+		assert.equal(standaloneDessert.ok, true)
+		assert.equal(standaloneDessert.value.subcategory, '')
+
+		const invalidSubForCocktails = validateDishInput({
+			category: 'cocktails',
+			subcategory: 'cakes',
+			price: '50',
+			he_name: 'רפסודיה',
+		})
+		assert.equal(invalidSubForCocktails.ok, false)
+
+		const nonStringSub = validateDishInput({
+			category: 'cocktails',
+			subcategory: { $ne: '' },
+			price: '50',
+			he_name: 'רפסודיה',
+		})
+		assert.equal(nonStringSub.ok, false)
+
+		const flatCategoryClearsSub = validateDishInput({
+			category: 'meat',
+			subcategory: 'vodka',
+			price: '120',
+			he_name: 'אנטריקוט',
+		})
+		assert.equal(flatCategoryClearsSub.ok, true)
+		assert.equal(flatCategoryClearsSub.value.subcategory, '')
 	})
 
 	it('enforces field length/line caps, clamps sortOrder, and rejects NoSQL objects', () => {
