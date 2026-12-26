@@ -1,4 +1,4 @@
-name: Node.js CI & Deploy
+name: Node.js CI
 
 on:
   push:
@@ -26,27 +26,3 @@ jobs:
         run: bash -n scripts/deploy-zero-downtime.sh
       - name: Verify production Docker build
         run: docker build --target production -t gambrinus-menu:ci .
-
-  deploy:
-    needs: ci
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    concurrency:
-      group: deploy-production
-      cancel-in-progress: false
-    steps:
-      - name: Zero-downtime Docker Compose deploy over SSH
-        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
-        env:
-          DEPLOY_DIR: ${{ vars.DEPLOY_DIR || '/var/www/Gambrinus-Menu' }}
-        with:
-          host: ${{ secrets.HOST }}
-          username: ${{ secrets.USERNAME }}
-          port: ${{ secrets.PORT }}
-          key: ${{ secrets.SSHKEY }}
-          envs: DEPLOY_DIR
-          script: |
-            set -euo pipefail
-            cd "${DEPLOY_DIR}"
-            git pull --ff-only
-            bash scripts/deploy-zero-downtime.sh
