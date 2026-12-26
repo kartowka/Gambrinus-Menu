@@ -1,222 +1,175 @@
-<!DOCTYPE html>
-<html lang="en">
-	<head>
-		<title>Gambrinus - Admin Panel</title>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-		<link href="https://fonts.googleapis.com/css?family=Playfair+Display:300,400,700,800|Open+Sans:300,400,700" rel="stylesheet" />
+<%- include('partials/admin_head', { pageTitle: 'Menu Items' }) %>
+			<%- include('partials/admin_header', { activeNav: 'products' }) %>
+			<main class="adm-main">
+				<div class="adm-page-head">
+					<div>
+						<h1 class="adm-page-title">Menu Items</h1>
+						<p class="adm-page-sub">Search, filter, update prices, or manage trilingual dishes.</p>
+					</div>
+					<a href="/add_product" class="adm-btn is-primary">
+						<%- icons.plus %>
+						<span>Add Dish</span>
+					</a>
+				</div>
 
-		<link rel="stylesheet" href="/css/bootstrap.css" />
-		<link rel="stylesheet" href="/css/animate.css" />
-		<link rel="stylesheet" href="/css/owl.carousel.min.css" />
+				<section class="adm-stats" aria-label="Menu statistics">
+					<div class="adm-stat-card">
+						<div class="adm-stat-label">Total Dishes</div>
+						<div class="adm-stat-val"><%= stats.total %></div>
+					</div>
+					<div class="adm-stat-card">
+						<div class="adm-stat-label">Recommended</div>
+						<div class="adm-stat-val"><%= stats.recommended %></div>
+					</div>
+					<div class="adm-stat-card">
+						<div class="adm-stat-label">Out of Stock</div>
+						<div class="adm-stat-val"><%= stats.outOfStock %></div>
+					</div>
+				</section>
 
-		<link rel="stylesheet" href="/css/magnific-popup.css" />
-		<link rel="stylesheet" href="/css/aos.css" />
-
-		<link rel="stylesheet" href="/css/bootstrap-datepicker.css" />
-		<link rel="stylesheet" href="/css/jquery.timepicker.css" />
-
-		<link rel="stylesheet" href="/fonts/ionicons/css/ionicons.min.css" />
-		<link rel="stylesheet" href="/fonts/fontawesome/css/font-awesome.min.css" />
-
-		<link rel="stylesheet" href="/fonts/flaticon/font/flaticon.css" />
-
-		<!-- Theme Style -->
-		<link rel="stylesheet" href="/css/style.css" />
-	</head>
-	<body>
-		<%- include('partials/header'); %>
-		<div class="site-wrap">
-			<div class="main-wrap">
-				<div class="cover_1 cover_sm">
-					<div class="section">
-						<div class="container">
-							<div class="row justify-content-center">
-								<div class="col-md-8" data-aos="fade-up">
-									<ul class="nav site-tab-nav" id="pills-tab" role="tablist" style="text-align: center; direction: rtl">
-										<li class="nav-item">
-											<a class="nav-link active" id="pills-starters-tab" data-toggle="pill" href="#pills-starters" role="tab" aria-controls="pills-starters" aria-selected="true">מנות פתיחה</a>
-										</li>
-										<li class="nav-item">
-											<a class="nav-link" id="pills-seafood-tab" data-toggle="pill" href="#seafood" role="tab" aria-controls="pills-seafood" aria-selected="false">פירות ים</a>
-										</li>
-										<li class="nav-item">
-											<a class="nav-link" id="pills-fish-tab" data-toggle="pill" href="#fish" role="tab" aria-controls="pills-fish" aria-selected="false">דגים</a>
-										</li>
-										<li class="nav-item">
-											<a class="nav-link" id="pills-meat-tab" data-toggle="pill" href="#meat" role="tab" aria-controls="pills-meat" aria-selected="false">בשרים</a>
-										</li>
-										<li class="nav-item">
-											<a class="nav-link" id="pills-beverage-tab" data-toggle="pill" href="#beverage" role="tab" aria-controls="pills-beverage" aria-selected="false">משקאות</a>
-										</li>
-										<li class="nav-item">
-											<a class="nav-link" id="pills-cocktails-tab" data-toggle="pill" href="#cocktails" role="tab" aria-controls="pills-cocktails" aria-selected="false">קוקטיילים</a>
-										</li>
-										<li class="nav-item">
-											<a class="nav-link" id="pills-desserts-tab" data-toggle="pill" href="#desserts" role="tab" aria-controls="pills-desserts" aria-selected="false">קינוחים</a>
-										</li>
-									</ul>
-									<form method="POST">
-										<div class="tab-content" id="pills-tabContent">
-											<div class="tab-pane fade show active" id="pills-starters" role="tabpanel" aria-labelledby="pills-starters-tab">
-												<table class="table my-0" id="dataTable">
-													<thead>
-														<tr>
-															<th>מוצר</th>
-															<th></th>
-															<th></th>
-														</tr>
-													</thead>
-													<tbody>
-														<% pr.forEach(element => { %> <% if (element.tag== 'starters') { %>
-														<tr>
-															<td><%=element.he_name %></td>
-															<td><button class="btn btn-primary" type="submit" onclick="" id="edit_btn" value="<%=element.id%>" name="edit_ID">Edit</button></td>
-															<td><button class="btn btn-danger" type="submit" onclick="" id="remove_btn" value="<%=element.id%>" name="delete_ID">Delete</button></td>
-														</tr>
-														<% } %> <% }) %>
-													</tbody>
-												</table>
-											</div>
-											<div class="tab-pane fade" id="seafood" role="tabpanel" aria-labelledby="pills-seafood-tab">
-												<table class="table my-0" id="dataTable">
-													<thead>
-														<tr>
-															<th>מוצר</th>
-															<th></th>
-															<th></th>
-														</tr>
-													</thead>
-													<tbody>
-														<% pr.forEach(element => { %> <% if (element.tag== 'seafood') { %>
-														<tr>
-															<td><%=element.he_name %></td>
-															<td><button class="btn btn-primary" type="submit" onclick="" id="edit_btn" value="<%=element.id%>" name="edit_ID">Edit</button></td>
-															<td><button class="btn btn-danger" type="submit" onclick="" id="remove_btn" value="<%=element.id%>" name="delete_ID">Delete</button></td>
-														</tr>
-														<% } %> <% }) %>
-													</tbody>
-												</table>
-											</div>
-											<div class="tab-pane fade" id="fish" role="tabpanel" aria-labelledby="pills-fish-tab">
-												<table class="table my-0" id="dataTable">
-													<thead>
-														<tr>
-															<th>מוצר</th>
-															<th></th>
-															<th></th>
-														</tr>
-													</thead>
-													<tbody>
-														<% pr.forEach(element => { %> <% if (element.tag== 'fish') { %>
-														<tr>
-															<td><%=element.he_name %></td>
-															<td><button class="btn btn-primary" type="submit" onclick="" id="edit_btn" value="<%=element.id%>" name="edit_ID">Edit</button></td>
-															<td><button class="btn btn-danger" type="submit" onclick="" id="remove_btn" value="<%=element.id%>" name="delete_ID">Delete</button></td>
-														</tr>
-														<% } %> <% }) %>
-													</tbody>
-												</table>
-											</div>
-											<div class="tab-pane fade" id="meat" role="tabpanel" aria-labelledby="pills-meat-tab">
-												<table class="table my-0" id="dataTable">
-													<thead>
-														<tr>
-															<th>מוצר</th>
-															<th></th>
-															<th></th>
-														</tr>
-													</thead>
-													<tbody>
-														<% pr.forEach(element => { %> <% if (element.tag== 'meat') { %>
-														<tr>
-															<td><%=element.he_name %></td>
-															<td><button class="btn btn-primary" type="submit" onclick="" id="edit_btn" value="<%=element.id%>" name="edit_ID">Edit</button></td>
-															<td><button class="btn btn-danger" type="submit" onclick="" id="remove_btn" value="<%=element.id%>" name="delete_ID">Delete</button></td>
-														</tr>
-														<% } %> <% }) %>
-													</tbody>
-												</table>
-											</div>
-											<div class="tab-pane fade" id="beverage" role="tabpanel" aria-labelledby="pills-beverage-tab">
-												<table class="table my-0" id="dataTable">
-													<thead>
-														<tr>
-															<th>מוצר</th>
-															<th></th>
-															<th></th>
-														</tr>
-													</thead>
-													<tbody>
-														<% pr.forEach(element => { %> <% if (element.tag== 'beverage') { %>
-														<tr>
-															<td><%=element.he_name %></td>
-															<td><button class="btn btn-primary" type="submit" onclick="" id="edit_btn" value="<%=element.id%>" name="edit_ID">Edit</button></td>
-															<td><button class="btn btn-danger" type="submit" onclick="" id="remove_btn" value="<%=element.id%>" name="delete_ID">Delete</button></td>
-														</tr>
-														<% } %> <% }) %>
-													</tbody>
-												</table>
-											</div>
-											<div class="tab-pane fade" id="cocktails" role="tabpanel" aria-labelledby="pills-cocktails-tab">
-												<table class="table my-0" id="dataTable">
-													<thead>
-														<tr>
-															<th>מוצר</th>
-															<th></th>
-															<th></th>
-														</tr>
-													</thead>
-													<tbody>
-														<% pr.forEach(element => { %> <% if (element.tag== 'cocktails') { %>
-														<tr>
-															<td><%=element.he_name %></td>
-															<td><button class="btn btn-primary" type="submit" onclick="" id="edit_btn" value="<%=element.id%>" name="edit_ID">Edit</button></td>
-															<td><button class="btn btn-danger" type="submit" onclick="" id="remove_btn" value="<%=element.id%>" name="delete_ID">Delete</button></td>
-														</tr>
-														<% } %> <% }) %>
-													</tbody>
-												</table>
-											</div>
-											<div class="tab-pane fade" id="desserts" role="tabpanel" aria-labelledby="pills-desserts-tab">
-												<table class="table my-0" id="dataTable">
-													<thead>
-														<tr>
-															<th>מוצר</th>
-															<th></th>
-															<th></th>
-														</tr>
-													</thead>
-													<tbody>
-														<% pr.forEach(element => { %> <% if (element.tag== 'desserts') { %>
-														<tr>
-															<td><%=element.he_name %></td>
-															<td><button class="btn btn-primary" type="submit" onclick="" id="edit_btn" value="<%=element.id%>" name="edit_ID">Edit</button></td>
-															<td><button class="btn btn-danger" type="submit" onclick="" id="remove_btn" value="<%=element.id%>" name="delete_ID">Delete</button></td>
-														</tr>
-														<% } %> <% }) %>
-													</tbody>
-												</table>
-											</div>
-										</div>
-										<br>
-										<a href="javascript:history.back()">Back to previous page</a>
-										<%- include('partials/footer'); %>
-									</form>
-								</div>
-							</div>
-						</div>
+				<div class="adm-toolbar">
+					<div class="adm-search-wrap">
+						<span class="adm-search-icon" aria-hidden="true"><%- icons.search %></span>
+						<input
+							type="search"
+							id="admin-search-input"
+							class="adm-input has-icon"
+							placeholder="Search English, Hebrew, or Russian dish..."
+							aria-label="Search dishes"
+							autocomplete="off"
+						/>
+					</div>
+					<div class="adm-pills" role="group" aria-label="Filter by category">
+						<button
+							type="button"
+							class="adm-pill is-active"
+							data-cat-filter="all"
+							aria-pressed="true"
+						>All (<%= stats.total %>)</button>
+						<% categories.forEach(function (cat) { %>
+						<button
+							type="button"
+							class="adm-pill"
+							data-cat-filter="<%= cat.id %>"
+							aria-pressed="false"
+						><%= cat.labels.en %> (<%= stats.byCategory[cat.id] || 0 %>)</button>
+						<% }); %>
+						<% if (stats.byCategory.uncategorized) { %>
+						<button
+							type="button"
+							class="adm-pill"
+							data-cat-filter="uncategorized"
+							aria-pressed="false"
+						>Uncategorized (<%= stats.byCategory.uncategorized %>)</button>
+						<% } %>
 					</div>
 				</div>
-			</div>
-		</div>
 
-		<script src="/js/jquery-3.2.1.min.js"></script>
-		<script src="/js/jquery-migrate-3.0.1.min.js"></script>
-		<script src="/js/popper.min.js"></script>
-		<script src="/js/bootstrap.min.js"></script>
-		<script src="/js/owl.carousel.min.js"></script>
-		<script src="/js/aos.js"></script>
-		<script src="/js/main.js"></script>
+				<% if (!items || items.length === 0) { %>
+				<div class="adm-empty">
+					<p>There are no dishes in the menu yet.</p>
+					<a href="/add_product" class="adm-btn is-primary">
+						<%- icons.plus %>
+						<span>Add First Dish</span>
+					</a>
+				</div>
+				<% } else { %>
+				<div class="adm-product-list" id="admin-product-list">
+					<% items.forEach(function (item) { %>
+					<%
+						const oos = isOutOfStock(item);
+						const priceText = oos ? '' : formatPrice(item);
+						const heName = item.translations && item.translations.he ? item.translations.he.name : '';
+						const enName = item.translations && item.translations.en ? item.translations.en.name : '';
+						const ruName = item.translations && item.translations.ru ? item.translations.ru.name : '';
+						const primaryName = enName || heName || ruName || 'Untitled Dish';
+						const searchHay = `${enName} ${heName} ${ruName}`.toLowerCase();
+					%>
+					<article
+						class="adm-product-row"
+						data-product-row
+						data-category="<%= item.category %>"
+						data-search="<%= searchHay %>"
+					>
+						<div class="adm-product-head">
+							<div class="adm-product-names">
+								<div class="adm-product-en"><%= primaryName %></div>
+								<% if (heName && heName !== primaryName) { %>
+								<div class="adm-product-he" dir="rtl"><%= heName %></div>
+								<% } %>
+							</div>
+							<% if (priceText) { %>
+							<div class="adm-product-price" dir="ltr"><%= priceText %></div>
+							<% } %>
+						</div>
+
+						<div class="adm-product-meta">
+							<span class="adm-tag"><%= getCategoryLabel(item.category) %></span>
+							<% if (item.recommended) { %>
+							<span class="adm-tag is-rec">
+								<%- icons.star %>
+								<span>Recommended</span>
+							</span>
+							<% } %>
+							<% if (oos) { %>
+							<span class="adm-tag is-oos">Out of stock</span>
+							<% } %>
+						</div>
+
+						<div class="adm-product-actions">
+							<a href="/edit_products/<%= item.id %>" class="adm-btn is-sm">
+								<%- icons.edit %>
+								<span>Edit</span>
+							</a>
+							<button
+								type="button"
+								class="adm-btn is-sm is-danger-ghost"
+								data-delete-trigger
+								data-dish-id="<%= item.id %>"
+								data-dish-name="<%= primaryName %>"
+							>
+								<%- icons.trash %>
+								<span>Delete</span>
+							</button>
+						</div>
+					</article>
+					<% }); %>
+				</div>
+
+				<div class="adm-empty" id="admin-empty-filter" hidden>
+					<p id="admin-empty-filter-text">No dishes match your current filter.</p>
+					<button type="button" class="adm-btn is-sm" id="admin-reset-filters">Reset filters</button>
+				</div>
+				<% } %>
+			</main>
+
+			<dialog
+				class="adm-dialog"
+				id="delete-dialog"
+				aria-labelledby="delete-dialog-title"
+				aria-describedby="delete-dialog-desc"
+			>
+				<div class="adm-dialog-body">
+					<div class="adm-dialog-icon" aria-hidden="true"><%- icons.trash %></div>
+					<h2 class="adm-dialog-title" id="delete-dialog-title">Delete dish?</h2>
+					<p class="adm-dialog-text" id="delete-dialog-desc">
+						This permanently removes the dish from the Hebrew, English, and Russian menus. This action cannot be undone.
+					</p>
+				</div>
+				<form method="POST" action="/edit_products" id="delete-dialog-form" data-submit-lock>
+					<input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+					<input type="hidden" name="delete_ID" id="delete-dialog-id" value="" />
+					<div class="adm-dialog-actions">
+						<button type="button" class="adm-btn" id="delete-dialog-cancel">Cancel</button>
+						<button
+							type="submit"
+							class="adm-btn is-danger"
+							id="delete-dialog-confirm"
+							data-loading-text="Deleting…"
+						>Delete Dish</button>
+					</div>
+				</form>
+			</dialog>
+		</div>
 	</body>
 </html>
