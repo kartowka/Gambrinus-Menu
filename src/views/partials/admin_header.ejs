@@ -1,0 +1,78 @@
+<% const currentNav = typeof activeNav === 'string' ? activeNav : ''; %>
+<header class="adm-header">
+	<div class="adm-header-top">
+		<a class="adm-brand" href="/admin">
+			<span class="adm-brand-word">Gambrinus</span>
+			<span class="adm-brand-tag">Admin</span>
+		</a>
+		<div class="adm-header-actions">
+			<% if (typeof user === 'string' && user) { %>
+			<span class="adm-header-user" title="Signed in as <%= user %>"><%= user %></span>
+			<% } %>
+			<form method="POST" action="/logout" class="adm-logout-form" data-submit-lock>
+				<input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+				<button type="submit" class="adm-btn is-sm" data-loading-text="Signing out…">
+					<%- icons.logout %>
+					<span>Sign out</span>
+				</button>
+			</form>
+		</div>
+	</div>
+	<nav class="adm-nav-strip" aria-label="Admin navigation">
+		<a
+			href="/admin"
+			class="adm-nav-btn<%= currentNav === 'dashboard' ? ' is-active' : '' %>"
+			<% if (currentNav === 'dashboard') { %>aria-current="page"<% } %>
+		>Dashboard</a>
+		<a
+			href="/edit_products"
+			class="adm-nav-btn<%= currentNav === 'products' ? ' is-active' : '' %>"
+			<% if (currentNav === 'products') { %>aria-current="page"<% } %>
+		>Products</a>
+		<a
+			href="/add_product"
+			class="adm-nav-btn<%= currentNav === 'add' ? ' is-active' : '' %>"
+			<% if (currentNav === 'add') { %>aria-current="page"<% } %>
+		>
+			<%- icons.plus %>
+			<span>Add Dish</span>
+		</a>
+		<a
+			href="/edit_homepage"
+			class="adm-nav-btn<%= currentNav === 'homepage' ? ' is-active' : '' %>"
+			<% if (currentNav === 'homepage') { %>aria-current="page"<% } %>
+		>Homepage</a>
+		<a
+			href="/menu-hebrew"
+			class="adm-nav-btn"
+			target="_blank"
+			rel="noopener noreferrer"
+		>
+			<span>View Menu</span>
+			<%- icons.externalLink %>
+		</a>
+	</nav>
+</header>
+<% if (typeof flash !== 'undefined' && flash && flash.message) { %>
+<% const isFlashError = flash.type === 'error'; %>
+<div class="adm-flash-wrap<%= typeof narrowMain !== 'undefined' && narrowMain ? ' is-narrow' : '' %>">
+	<div
+		class="adm-alert <%= isFlashError ? 'is-error' : 'is-success' %>"
+		role="<%= isFlashError ? 'alert' : 'status' %>"
+	>
+		<span class="adm-alert-icon"><%- isFlashError ? icons.alert : icons.check %></span>
+		<div class="adm-alert-body"><%= flash.message %></div>
+		<button
+			type="button"
+			class="adm-alert-close"
+			data-dismiss-alert
+			aria-label="Dismiss notification"
+		>
+			<svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<line x1="18" y1="6" x2="6" y2="18" />
+				<line x1="6" y1="6" x2="18" y2="18" />
+			</svg>
+		</button>
+	</div>
+</div>
+<% } %>

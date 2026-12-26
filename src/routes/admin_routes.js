@@ -60,6 +60,14 @@ function createAdminRoutes({
 			controller.handleDeleteProduct
 		)
 
+	router.post(
+		'/edit_products/:id/delete',
+		auth.allowIfLoggedin,
+		auth.grantAccess('deleteAny', 'price_settings'),
+		csrf.verifyCsrf,
+		controller.handleDeleteProductByParam
+	)
+
 	router
 		.route('/edit_products/:id')
 		.get(

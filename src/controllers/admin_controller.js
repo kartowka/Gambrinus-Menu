@@ -1,10 +1,14 @@
-const fs = require('fs')
-const path = require('path')
 const asyncHandler = require('../lib/async_handler')
 const { CATEGORIES, ICONS } = require('../lib/i18n')
-const { computeMenuStats, isOutOfStock } = require('../lib/menu_helpers')
+const {
+	computeMenuStats,
+	formatPrice,
+	getItemName,
+	isOutOfStock,
+} = require('../lib/menu_helpers')
 const {
 	isValidObjectId,
+	sanitizeTelHref,
 	validateDishInput,
 	validateHomepageInput,
 	validateLoginInput,
@@ -17,8 +21,41 @@ const {
 	verifyPasswordConstantTime,
 } = require('./auth_middleware')
 
-const VIEWS_DIR = path.join(__dirname, '..', 'views')
 const GENERIC_LOGIN_ERROR = 'Invalid username or password. Please try again.'
+
+const CATEGORY_ORDER_MAP = new Map(CATEGORIES.map((cat, idx) => [cat.id, idx]))
+const CATEGORY_LABEL_MAP = new Map(
+	CATEGORIES.map((cat) => [cat.id, cat.labels.en])
+)
+
+function getCategoryLabel(categoryId) {
+	return CATEGORY_LABEL_MAP.get(categoryId) || 'Uncategorized'
+}
+
+function sortAdminItems(items) {
+	return items.slice().sort((a, b) => {
+		const orderA = CATEGORY_ORDER_MAP.has(a.category)
+			? CATEGORY_ORDER_MAP.get(a.category)
+			: CATEGORIES.length
+		const orderB = CATEGORY_ORDER_MAP.has(b.category)
+			? CATEGORY_ORDER_MAP.get(b.category)
+			: CATEGORIES.length
+		if (orderA !== orderB) {
+			return orderA - orderB
+		}
+		const sortA = Number.isFinite(Number(a.sortOrder)) ? Number(a.sortOrder) : 0
+		const sortB = Number.isFinite(Number(b.sortOrder)) ? Number(b.sortOrder) : 0
+		if (sortA !== sortB) {
+			return sortA - sortB
+		}
+		const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0
+		const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0
+		if (Number.isFinite(timeA) && Number.isFinite(timeB) && timeA !== timeB) {
+			return timeA - timeB
+		}
+		return 0
+	})
+}
 
 function createEmptyDishDraft() {
 	return {
@@ -40,10 +77,11 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 	const authCookieOptions = getAuthCookieOptions(isProd)
 	const clearCookieOptions = getClearAuthCookieOptions(isProd)
 
-	function renderLogin(req, res) {
+	function renderLogin(_req, res) {
 		res.render('login', {
 			error: null,
 			username: '',
+			icons: ICONS,
 		})
 	}
 
@@ -62,6 +100,7 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 				error: GENERIC_LOGIN_ERROR,
 				alert: GENERIC_LOGIN_ERROR,
 				username: submittedUsername,
+				icons: ICONS,
 			})
 		}
 
@@ -77,6 +116,7 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 				error: GENERIC_LOGIN_ERROR,
 				alert: GENERIC_LOGIN_ERROR,
 				username,
+				icons: ICONS,
 			})
 		}
 
@@ -92,21 +132,13 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 		return res.redirect('/admin')
 	})
 
-	function renderLogoutConfirm(req, res) {
+	function renderLogoutConfirm(_req, res) {
 		if (!res.locals.loggedInUser) {
 			return res.redirect('/login')
 		}
-		if (fs.existsSync(path.join(VIEWS_DIR, 'logout.ejs'))) {
-			return res.render('logout', {
-				user: res.locals.loggedInUser.username,
-				icons: ICONS,
-			})
-		}
-		return res.render('error', {
-			status: 200,
-			title: 'Sign Out',
-			message: 'Use the Sign out button in the admin panel to end your session.',
-			backHref: '/admin',
+		return res.render('logout', {
+			user: res.locals.loggedInUser.username,
+			icons: ICONS,
 		})
 	}
 
@@ -134,7 +166,8 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 	})
 
 	const renderProductsList = asyncHandler(async (req, res) => {
-		const items = await repo.listPrices()
+		const rawItems = await repo.listPrices()
+		const items = sortAdminItems(rawItems)
 		const stats = computeMenuStats(items)
 		res.render('edit_products', {
 			user: req.user.username,
@@ -142,18 +175,16 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 			pr: items,
 			stats,
 			categories: CATEGORIES,
+			getCategoryLabel,
 			icons: ICONS,
 			isOutOfStock,
+			formatPrice,
+			getItemName,
 			activeNav: 'products',
 		})
 	})
 
-	const handleDeleteProduct = asyncHandler(async (req, res) => {
-		const deleteId =
-			req.body && typeof req.body.delete_ID === 'string'
-				? req.body.delete_ID.trim()
-				: ''
-
+	async function deleteProductById(deleteId, res) {
 		if (!isValidObjectId(deleteId)) {
 			res.setFlash('error', 'Invalid dish identifier.')
 			return res.redirect('/edit_products')
@@ -166,6 +197,20 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 			res.setFlash('error', 'Dish not found or already deleted.')
 		}
 		return res.redirect('/edit_products')
+	}
+
+	const handleDeleteProduct = asyncHandler(async (req, res) => {
+		const deleteId =
+			req.body && typeof req.body.delete_ID === 'string'
+				? req.body.delete_ID.trim()
+				: ''
+		return deleteProductById(deleteId, res)
+	})
+
+	const handleDeleteProductByParam = asyncHandler(async (req, res) => {
+		const deleteId =
+			typeof req.params.id === 'string' ? req.params.id.trim() : ''
+		return deleteProductById(deleteId, res)
 	})
 
 	function renderAddProduct(req, res) {
@@ -176,7 +221,8 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 			categories: CATEGORIES,
 			icons: ICONS,
 			formAction: '/add_product',
-			submitLabel: 'Add Dish',
+			submitLabel: 'Create Dish',
+			isEdit: false,
 			activeNav: 'add',
 		})
 	}
@@ -191,7 +237,8 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 				categories: CATEGORIES,
 				icons: ICONS,
 				formAction: '/add_product',
-				submitLabel: 'Add Dish',
+				submitLabel: 'Create Dish',
+				isEdit: false,
 				activeNav: 'add',
 			})
 		}
@@ -231,6 +278,7 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 			icons: ICONS,
 			formAction: `/edit_products/${item.id}`,
 			submitLabel: 'Save Changes',
+			isEdit: true,
 			activeNav: 'products',
 		})
 	})
@@ -267,6 +315,7 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 				icons: ICONS,
 				formAction: `/edit_products/${existing.id}`,
 				submitLabel: 'Save Changes',
+				isEdit: true,
 				activeNav: 'products',
 			})
 		}
@@ -283,6 +332,7 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 			homepage,
 			errors: [],
 			icons: ICONS,
+			sanitizeTelHref,
 			activeNav: 'homepage',
 		})
 	})
@@ -290,11 +340,27 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 	const handleUpdateHomepage = asyncHandler(async (req, res) => {
 		const result = validateHomepageInput(req.body)
 		if (!result.ok) {
+			const preservedTel =
+				req.body && typeof req.body.tel === 'string'
+					? req.body.tel.trim()
+					: result.value.contact.tel
+			const preservedTelDisplay =
+				req.body && typeof req.body.tel_show === 'string'
+					? req.body.tel_show.trim()
+					: result.value.contact.telDisplay
 			return res.status(400).render('edit_homepage', {
 				user: req.user.username,
-				homepage: result.value,
+				homepage: {
+					...result.value,
+					contact: {
+						...result.value.contact,
+						tel: preservedTel,
+						telDisplay: preservedTelDisplay,
+					},
+				},
 				errors: result.errors,
 				icons: ICONS,
+				sanitizeTelHref,
 				activeNav: 'homepage',
 			})
 		}
@@ -312,6 +378,7 @@ function createAdminController({ repo, csrf, jwtSecret, isProd = false }) {
 		renderDashboard,
 		renderProductsList,
 		handleDeleteProduct,
+		handleDeleteProductByParam,
 		renderAddProduct,
 		handleAddProduct,
 		renderEditProduct,

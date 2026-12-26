@@ -1,75 +1,78 @@
-<!DOCTYPE html>
-<html lang="en">
-	<head>
-		<title>Gambrinus - Admin Panel</title>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-		<link href="https://fonts.googleapis.com/css?family=Playfair+Display:300,400,700,800|Open+Sans:300,400,700" rel="stylesheet" />
-
-		<link rel="stylesheet" href="/css/bootstrap.css" />
-		<link rel="stylesheet" href="/css/animate.css" />
-		<link rel="stylesheet" href="/css/owl.carousel.min.css" />
-
-		<link rel="stylesheet" href="/css/magnific-popup.css" />
-		<link rel="stylesheet" href="/css/aos.css" />
-
-		<link rel="stylesheet" href="/css/bootstrap-datepicker.css" />
-		<link rel="stylesheet" href="/css/jquery.timepicker.css" />
-
-		<link rel="stylesheet" href="/fonts/ionicons/css/ionicons.min.css" />
-		<link rel="stylesheet" href="/fonts/fontawesome/css/font-awesome.min.css" />
-
-		<link rel="stylesheet" href="/fonts/flaticon/font/flaticon.css" />
-
-		<!-- Theme Style -->
-		<link rel="stylesheet" href="/css/style.css" />
-	</head>
-	<body>
-		<%- include('partials/header'); %>
-		<div class="site-wrap">
-			<div class="main-wrap">
-				<div class="cover_1 cover_sm">
-					<div class="section">
-						<div class="container">
-							<div class="row justify-content-center">
-								<div class="col-md-8" data-aos="fade-up">
-									<div class="card-body">
-										<div class="text-center">
-											<h4 class="text-monospace mb-4">Welcome Back <%= user %>!</h4>
-											<h4 class="text-monospace mb-4">what you willing to do?</h4>
-											<div class="form-row">
-												<div class="form-group col-md-6">
-													<a href="edit_homepage" class="btn btn-primary" role="button">Edit homepage</a>
-												</div>
-												<div class="form-group col-md-6">
-													<a href="edit_products" class="btn btn-primary" role="button">Edit Products</a>
-												</div>
-											</div>
-											<div class="form-row">
-												<div class="form-group col-md-6">
-													<a href="add_product" class="btn btn-primary" role="button">Add Product</a>
-												</div>
-												<div class="form-group col-md-6">
-													<a class="btn btn-danger center" role="button" href="/logout">Logout</a>
-												</div>
-											</div>
-										</div>
-										<%- include('partials/footer'); %>
-									</div>
-								</div>
-							</div>
-						</div>
+<%- include('partials/admin_head', { pageTitle: 'Dashboard' }) %>
+			<%- include('partials/admin_header', { activeNav: 'dashboard' }) %>
+			<main class="adm-main">
+				<div class="adm-page-head">
+					<div>
+						<h1 class="adm-page-title">Welcome back, <%= user %></h1>
+						<p class="adm-page-sub">Manage Gambrinus trilingual menus, dish availability, and homepage updates.</p>
 					</div>
+					<a href="/add_product" class="adm-btn is-primary">
+						<%- icons.plus %>
+						<span>Add Dish</span>
+					</a>
 				</div>
-			</div>
-		</div>
 
-		<script src="/js/jquery-3.2.1.min.js"></script>
-		<script src="/js/jquery-migrate-3.0.1.min.js"></script>
-		<script src="/js/popper.min.js"></script>
-		<script src="/js/bootstrap.min.js"></script>
-		<script src="/js/owl.carousel.min.js"></script>
-		<script src="/js/aos.js"></script>
-		<script src="/js/main.js"></script>
+				<section class="adm-stats" aria-label="Menu summary">
+					<div class="adm-stat-card">
+						<div class="adm-stat-label">Total Items</div>
+						<div class="adm-stat-val"><%= stats.total %></div>
+					</div>
+					<div class="adm-stat-card">
+						<div class="adm-stat-label">Recommended</div>
+						<div class="adm-stat-val"><%= stats.recommended %></div>
+					</div>
+					<div class="adm-stat-card">
+						<div class="adm-stat-label">Out of Stock</div>
+						<div class="adm-stat-val"><%= stats.outOfStock %></div>
+					</div>
+				</section>
+
+				<section class="adm-card" aria-labelledby="cat-breakdown-heading">
+					<h2 class="adm-card-title" id="cat-breakdown-heading">
+						<span>Category Breakdown</span>
+					</h2>
+					<div class="adm-cat-strip">
+						<% categories.forEach(function (cat) { %>
+						<a href="/edit_products?cat=<%= cat.id %>" class="adm-cat-chip">
+							<span class="adm-cat-chip-name"><%= cat.labels.en %></span>
+							<span class="adm-cat-chip-count"><%= stats.byCategory[cat.id] || 0 %></span>
+						</a>
+						<% }); %>
+						<% if (stats.byCategory.uncategorized) { %>
+						<a href="/edit_products?cat=uncategorized" class="adm-cat-chip is-warn">
+							<span class="adm-cat-chip-name">Uncategorized</span>
+							<span class="adm-cat-chip-count"><%= stats.byCategory.uncategorized %></span>
+						</a>
+						<% } %>
+					</div>
+				</section>
+
+				<section class="adm-action-grid" aria-label="Primary actions">
+					<a href="/edit_products" class="adm-action-card">
+						<div class="adm-action-icon" aria-hidden="true"><%- icons.edit %></div>
+						<div class="adm-action-body">
+							<h2 class="adm-action-title">Manage Menu Items</h2>
+							<p class="adm-action-desc">Search, filter by category, update prices, toggle availability, or delete dishes.</p>
+						</div>
+					</a>
+
+					<a href="/add_product" class="adm-action-card">
+						<div class="adm-action-icon" aria-hidden="true"><%- icons.plus %></div>
+						<div class="adm-action-body">
+							<h2 class="adm-action-title">Add New Dish</h2>
+							<p class="adm-action-desc">Create a new menu item with Hebrew, English, and Russian names and descriptions.</p>
+						</div>
+					</a>
+
+					<a href="/edit_homepage" class="adm-action-card">
+						<div class="adm-action-icon" aria-hidden="true"><%- icons.phone %></div>
+						<div class="adm-action-body">
+							<h2 class="adm-action-title">Edit Homepage &amp; Contact</h2>
+							<p class="adm-action-desc">Update trilingual announcements, address &amp; hours lines, and restaurant phone numbers.</p>
+						</div>
+					</a>
+				</section>
+			</main>
+		</div>
 	</body>
 </html>
