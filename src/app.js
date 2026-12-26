@@ -33,6 +33,7 @@ function createApp({
 	isProd = false,
 	trustProxy = 1,
 	rateLimiter = createLoginRateLimiter(),
+	isReady = () => true,
 } = {}) {
 	if (!repo) {
 		throw new Error('createApp requires a repository instance')
@@ -62,6 +63,17 @@ function createApp({
 			)
 		}
 		next()
+	})
+
+	// Lightweight readiness probe for Docker & Traefik zero-downtime deploys
+	// Mounted before cookie/auth/CSRF/flash middleware so probes never touch sessions or flash cookies
+	app.get('/healthz', (_req, res) => {
+		res.set('Cache-Control', 'no-store')
+		if (typeof isReady === 'function' && !isReady()) {
+			res.status(503).type('text/plain').send('not ready')
+			return
+		}
+		res.status(200).type('text/plain').send('ok')
 	})
 
 	// Static mounts strictly limited to src/assets subpaths BEFORE auth/CSRF/flash

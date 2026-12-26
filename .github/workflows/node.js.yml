@@ -22,6 +22,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - name: Validate deploy script syntax
+        run: bash -n scripts/deploy-zero-downtime.sh
       - name: Verify production Docker build
         run: docker build --target production -t gambrinus-menu:ci .
 
@@ -33,7 +35,7 @@ jobs:
       group: deploy-production
       cancel-in-progress: false
     steps:
-      - name: Deploy with Docker Compose over SSH
+      - name: Zero-downtime Docker Compose deploy over SSH
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         env:
           DEPLOY_DIR: ${{ vars.DEPLOY_DIR || '/var/www/Gambrinus-Menu' }}
@@ -47,4 +49,4 @@ jobs:
             set -euo pipefail
             cd "${DEPLOY_DIR}"
             git pull --ff-only
-            docker compose up -d --build --remove-orphans --wait
+            bash scripts/deploy-zero-downtime.sh

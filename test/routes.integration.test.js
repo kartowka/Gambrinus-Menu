@@ -266,6 +266,7 @@ async function createSeededContext({
 	isProd = false,
 	homepage = buildLegacyHomepage(),
 	rateLimiter = createLoginRateLimiter(),
+	isReady = () => true,
 } = {}) {
 	const [adminHash, viewerHash, prices] = await Promise.all([
 		hashPassword(ADMIN_PASSWORD),
@@ -298,6 +299,7 @@ async function createSeededContext({
 		isProd,
 		trustProxy: 1,
 		rateLimiter,
+		isReady,
 	})
 	const srv = await startTestServer(app)
 	return { ...srv, repo, app }
@@ -1378,5 +1380,30 @@ describe('HTTP Integration: Full authenticated Admin CRUD lifecycle', () => {
 		assert.equal(delLegacyRes.status, 302)
 		assert.equal(delLegacyRes.headers.get('location'), '/edit_products')
 		assert.equal(await ctx.repo.getPriceById(V2_DESSERT_ID), null)
+	})
+})
+
+describe('HTTP Integration: /healthz readiness probe for zero-downtime deploys', () => {
+	it('returns 200 when ready, flips to 503 when draining, sets no-store, and leaves flash untouched', async () => {
+		let ready = true
+		const ctx = await createSeededContext({ isReady: () => ready })
+		try {
+			const headRes = await fetch(`${ctx.baseUrl}/healthz`, { method: 'HEAD' })
+			assert.equal(headRes.status, 200)
+			assert.equal(headRes.headers.get('cache-control'), 'no-store')
+
+			const getRes = await fetch(`${ctx.baseUrl}/healthz`)
+			assert.equal(getRes.status, 200)
+			assert.equal(await getRes.text(), 'ok')
+			assert.equal(getRes.headers.get('set-cookie'), null)
+
+			ready = false
+			const drainRes = await fetch(`${ctx.baseUrl}/healthz`)
+			assert.equal(drainRes.status, 503)
+			assert.equal(drainRes.headers.get('cache-control'), 'no-store')
+			assert.equal(await drainRes.text(), 'not ready')
+		} finally {
+			await ctx.close()
+		}
 	})
 })

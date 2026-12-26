@@ -1,11 +1,12 @@
 services:
-  # Gambrinus Menu App (MongoDB Atlas + Existing Traefik)
+  # Gambrinus Menu App (MongoDB Atlas + Existing Traefik, zero-downtime rolling capable)
   app:
     build:
       context: .
       target: production
-    container_name: gambrinus-app
+    # NOTE: Do NOT set container_name — Compose must be able to run 2 instances side-by-side during zero-downtime swaps
     restart: unless-stopped
+    stop_grace_period: 30s
     expose:
       - "3000"
     environment:
@@ -24,15 +25,18 @@ services:
       - "traefik.http.routers.gambrinus.rule=Host(`gambrinus.kartowka.win`) || Host(`gambrinus.co.il`)"
       - "traefik.http.routers.gambrinus.entrypoints=web,websecure"
       - "traefik.http.services.gambrinus.loadbalancer.server.port=3000"
-      - "traefik.http.routers.gambrinus.service=gambrinus"
+      - "traefik.http.services.gambrinus.loadbalancer.service=gambrinus"
+      - "traefik.http.services.gambrinus.loadbalancer.healthcheck.path=/healthz"
+      - "traefik.http.services.gambrinus.loadbalancer.healthcheck.interval=5s"
+      - "traefik.http.services.gambrinus.loadbalancer.healthcheck.timeout=3s"
     networks:
       - frontend
     healthcheck:
-      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:3000 || exit 1"]
-      interval: 30s
-      timeout: 10s
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/healthz || exit 1"]
+      interval: 5s
+      timeout: 3s
       retries: 3
-      start_period: 40s
+      start_period: 10s
 
 networks:
   frontend:
