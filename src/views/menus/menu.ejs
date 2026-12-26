@@ -1,0 +1,130 @@
+<%- include('../partials/public_head') %>
+<%- include('../partials/public_header') %>
+<nav class="pub-cat-bar" aria-label="<%= ui.menuTitle %>">
+	<div class="pub-cat-scroll" data-menu-filters>
+		<button
+			type="button"
+			class="pub-cat-pill is-rec-toggle<%= initialRec ? ' is-active' : '' %>"
+			data-filter-rec
+			aria-pressed="<%= initialRec ? 'true' : 'false' %>"
+		>
+			<%- icons.star %>
+			<span><%= ui.recFilter %></span>
+		</button>
+		<span class="pub-cat-sep" aria-hidden="true"></span>
+		<button
+			type="button"
+			class="pub-cat-pill<%= initialCat === 'all' ? ' is-active' : '' %>"
+			data-filter-cat="all"
+			aria-pressed="<%= initialCat === 'all' ? 'true' : 'false' %>"
+		><%= ui.allFilter %></button>
+		<% categories.forEach((cat) => { %>
+		<button
+			type="button"
+			class="pub-cat-pill<%= initialCat === cat.id ? ' is-active' : '' %>"
+			data-filter-cat="<%= cat.id %>"
+			aria-pressed="<%= initialCat === cat.id ? 'true' : 'false' %>"
+		><%= cat.labels[lang] %></button>
+		<% }) %>
+	</div>
+</nav>
+<section class="pub-menu-hero">
+	<div>
+		<h1 class="pub-menu-hero-title"><%= ui.menuTitle %></h1>
+		<p class="pub-menu-hero-sub"><%= ui.tagline %></p>
+	</div>
+</section>
+<main
+	id="main-content"
+	class="pub-main"
+	data-menu-root
+	data-initial-cat="<%= initialCat %>"
+	data-initial-rec="<%= initialRec ? '1' : '0' %>"
+	data-items-label="<%= ui.itemsCountLabel %>"
+>
+	<% let totalVisibleItems = 0 %>
+	<% groupedCategories.forEach((group) => { %>
+	<%
+		const sectionMatchesCat = initialCat === 'all' || initialCat === group.id
+		const visibleCount = sectionMatchesCat
+			? group.items.filter((it) => !initialRec || it.recommended === true).length
+			: 0
+		const sectionHidden = !sectionMatchesCat || visibleCount === 0
+		if (!sectionHidden) {
+			totalVisibleItems += visibleCount
+		}
+	%>
+	<section
+		class="pub-cat-section"
+		id="cat-<%= group.id %>"
+		data-category-section="<%= group.id %>"
+		<% if (sectionHidden) { %>hidden<% } %>
+	>
+		<div class="pub-cat-heading-row">
+			<h2 class="pub-cat-heading"><%= group.labels[lang] %></h2>
+			<span class="pub-cat-count" data-section-count><%= visibleCount %> <%= ui.itemsCountLabel %></span>
+		</div>
+		<div class="pub-dish-grid">
+			<% group.items.forEach((item) => { %>
+			<%
+				const itemName = helpers.getItemName(item, lang)
+				const oos = helpers.isOutOfStock(item)
+				const formattedPrice = helpers.formatPrice(item)
+				const descLines = helpers.getItemDescriptions(item, lang)
+				const isRec = item.recommended === true
+				const itemHidden = !sectionMatchesCat || (initialRec && !isRec)
+			%>
+			<article
+				class="pub-dish-card<%= isRec ? ' is-recommended' : '' %><%= oos ? ' is-oos' : '' %>"
+				data-dish-card
+				data-category="<%= group.id %>"
+				data-recommended="<%= isRec ? '1' : '0' %>"
+				<% if (itemHidden) { %>hidden<% } %>
+			>
+				<div class="pub-dish-top">
+					<div class="pub-dish-title-block">
+						<h3 class="pub-dish-name"><%= itemName %></h3>
+						<% if (isRec) { %>
+						<span class="pub-badge-rec">
+							<%- icons.star %>
+							<span><%= ui.recBadge %></span>
+						</span>
+						<% } %>
+					</div>
+					<% if (oos) { %>
+					<span class="pub-badge-oos"><%= ui.outOfStock %></span>
+					<% } else if (formattedPrice) { %>
+					<span class="pub-price-value" dir="ltr"><%= formattedPrice %></span>
+					<% } %>
+				</div>
+				<% if (descLines.length > 0) { %>
+				<div class="pub-dish-desc">
+					<% for (let i = 0; i < descLines.length; i += 1) { %>
+					<% const line = descLines[i] %>
+					<% if (helpers.isQuotedCocktailTitle(line)) { %>
+					<p class="pub-desc-subitem"><%= line %></p>
+					<% } else if (i > 0 && helpers.isQuotedCocktailTitle(descLines[i - 1])) { %>
+					<p class="pub-desc-ingredients"><%= line %></p>
+					<% } else { %>
+					<p class="pub-desc-line"><%= line %></p>
+					<% } %>
+					<% } %>
+				</div>
+				<% } %>
+			</article>
+			<% }) %>
+		</div>
+	</section>
+	<% }) %>
+	<section
+		class="pub-empty-card"
+		data-menu-empty
+		aria-live="polite"
+		<% if (totalVisibleItems > 0) { %>hidden<% } %>
+	>
+		<h2 class="pub-empty-title"><%= ui.emptyTitle %></h2>
+		<p class="pub-empty-hint"><%= ui.emptyHint %></p>
+		<button type="button" class="pub-cat-pill is-active" data-filter-reset><%= ui.emptyReset %></button>
+	</section>
+</main>
+<%- include('../partials/public_footer') %>

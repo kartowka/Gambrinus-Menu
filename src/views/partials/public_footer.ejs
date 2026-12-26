@@ -1,0 +1,62 @@
+		<footer class="pub-footer<%= isHomepage ? ' is-home' : '' %>" id="contact">
+			<div class="pub-footer-card">
+				<% if (isHomepage) { %>
+				<h2 class="pub-panel-heading" id="visit-heading">
+					<%- icons.mapPin %>
+					<span><%= ui.visitHeading %></span>
+				</h2>
+				<% if (contactDetails && contactDetails.length > 0) { %>
+				<div class="pub-contact-details">
+					<% contactDetails.forEach((line) => { %>
+					<p><%= line %></p>
+					<% }) %>
+				</div>
+				<% } %>
+				<% } %>
+				<div class="pub-footer-grid">
+					<div class="pub-footer-col">
+						<h3 class="pub-footer-label"><%= ui.locationHeading %></h3>
+						<% ui.addressLines.forEach((line) => { %>
+						<p><%= line %></p>
+						<% }) %>
+					</div>
+					<div class="pub-footer-col">
+						<h3 class="pub-footer-label"><%= ui.hoursHeading %></h3>
+						<% ui.hoursLines.forEach((line) => { %>
+						<p><%= line %></p>
+						<% }) %>
+					</div>
+					<div class="pub-footer-col">
+						<h3 class="pub-footer-label"><%= ui.phoneHeading %></h3>
+						<p>
+							<a class="pub-phone-link" href="tel:<%= safeTelHref %>">
+								<span class="pub-tel-value" dir="ltr"><%= telDisplay %></span>
+							</a>
+						</p>
+					</div>
+				</div>
+				<div class="pub-cta-row">
+					<a class="pub-cta-btn is-primary" href="tel:<%= safeTelHref %>">
+						<%- icons.phone %>
+						<span><%= ui.callCta %></span>
+					</a>
+					<a
+						class="pub-cta-btn"
+						href="<%= directionsUrl %>"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						<%- icons.mapPin %>
+						<span><%= ui.directionsCta %></span>
+					</a>
+				</div>
+				<div class="pub-footer-meta">
+					<span>&copy; <%= currentYear %> Gambrinus</span>
+					<span class="pub-tel-value" dir="ltr"><%= telDisplay %></span>
+				</div>
+			</div>
+		</footer>
+	</div>
+</div>
+</body>
+</html>
