@@ -1,0 +1,38 @@
+<a class="pub-skip-link" href="#main-content"><%= ui.skipToContent %></a>
+<div class="pub-shell">
+	<div class="pub-backdrop" aria-hidden="true">
+		<div class="pub-backdrop-img"></div>
+		<div class="pub-backdrop-scrim"></div>
+	</div>
+	<div class="pub-content-wrap">
+		<header class="pub-header">
+			<div class="pub-header-inner">
+				<a class="pub-brand-link" href="/" aria-label="<%= ui.siteName %>">Gambrinus</a>
+				<nav class="pub-lang-switch" aria-label="Language">
+					<a
+						class="pub-lang-btn"
+						href="<%= langLinks.he %>"
+						data-lang-link="he"
+						data-base-href="<%= langBaseLinks.he %>"
+						lang="he"
+						<% if (lang === 'he') { %>aria-current="page"<% } %>
+					><%= ui.langShort.he %></a>
+					<a
+						class="pub-lang-btn"
+						href="<%= langLinks.en %>"
+						data-lang-link="en"
+						data-base-href="<%= langBaseLinks.en %>"
+						lang="en"
+						<% if (lang === 'en') { %>aria-current="page"<% } %>
+					><%= ui.langShort.en %></a>
+					<a
+						class="pub-lang-btn"
+						href="<%= langLinks.ru %>"
+						data-lang-link="ru"
+						data-base-href="<%= langBaseLinks.ru %>"
+						lang="ru"
+						<% if (lang === 'ru') { %>aria-current="page"<% } %>
+					><%= ui.langShort.ru %></a>
+				</nav>
+			</div>
+		</header>

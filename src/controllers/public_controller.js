@@ -1,5 +1,3 @@
-const fs = require('fs')
-const path = require('path')
 const asyncHandler = require('../lib/async_handler')
 const {
 	CATEGORIES,
@@ -10,6 +8,7 @@ const {
 	resolveLang,
 } = require('../lib/i18n')
 const {
+	cleanDescriptionLines,
 	formatPrice,
 	getItemDescriptions,
 	getItemName,
@@ -18,39 +17,6 @@ const {
 	isQuotedCocktailTitle,
 } = require('../lib/menu_helpers')
 const { sanitizeTelHref } = require('../lib/validation')
-
-const VIEWS_DIR = path.join(__dirname, '..', 'views')
-
-function attachLegacyHomepageShim(homepage) {
-	// shortcut: temporary shim for pre-Slice-02 homepage.ejs; removed when Slice 02 rewrites public_controller.js and homepage.ejs
-	const legacyRow = {
-		he_description: homepage.announcements.he,
-		en_description: homepage.announcements.en,
-		ru_description: homepage.announcements.ru,
-		contact_details: homepage.contact.details,
-		tel: sanitizeTelHref(homepage.contact.tel),
-		tel_show: homepage.contact.telDisplay,
-	}
-	return Object.defineProperty({ ...homepage }, '0', {
-		value: legacyRow,
-		enumerable: false,
-	})
-}
-
-function toLegacyMenuItems(items) {
-	return items.map((item) => ({
-		_id: item.id,
-		price: isOutOfStock(item) ? 'out of stock' : item.price,
-		he_name: item.translations.he.name,
-		en_name: item.translations.en.name,
-		ru_name: item.translations.ru.name,
-		he_description: item.translations.he.description,
-		en_description: item.translations.en.description,
-		ru_description: item.translations.ru.description,
-		tag: item.category,
-		recommended: item.recommended ? 'true' : 'false',
-	}))
-}
 
 function resolveCategoryQuery(raw) {
 	if (typeof raw === 'string') {
@@ -62,39 +28,64 @@ function resolveCategoryQuery(raw) {
 	return 'all'
 }
 
+function buildFilterQuerySuffix(cat, rec) {
+	const params = new URLSearchParams()
+	if (cat && cat !== 'all') {
+		params.set('cat', cat)
+	}
+	if (rec) {
+		params.set('rec', '1')
+	}
+	const str = params.toString()
+	return str ? `?${str}` : ''
+}
+
 function createPublicController({ repo }) {
 	const renderHomepage = asyncHandler(async (req, res) => {
 		const lang = resolveLang(req.query && req.query.lang, 'he')
 		const ui = UI[lang]
 		const homepage = await repo.getHomepage()
-		const safeTelHref = sanitizeTelHref(
-			homepage.contact.tel,
-			DEFAULT_CONTACT.tel
+		const contact = homepage.contact || DEFAULT_CONTACT
+		const safeTelHref = sanitizeTelHref(contact.tel, DEFAULT_CONTACT.tel)
+		const telDisplay =
+			(typeof contact.telDisplay === 'string' && contact.telDisplay.trim()) ||
+			DEFAULT_CONTACT.telDisplay
+		const announcements = cleanDescriptionLines(
+			homepage.announcements && homepage.announcements[lang]
 		)
+		const contactDetails = cleanDescriptionLines(contact.details)
 
 		res.render('homepage', {
 			lang,
 			dir: ui.dir,
 			ui,
+			pageTitle: ui.homeTitle,
 			icons: ICONS,
-			homepage: attachLegacyHomepageShim(homepage),
-			announcements: homepage.announcements[lang] || [],
-			contact: homepage.contact,
+			homepage,
+			announcements,
+			contact,
+			contactDetails,
+			telDisplay,
 			safeTelHref,
 			directionsUrl: DEFAULT_CONTACT.directionsUrl,
 			currentYear: new Date().getFullYear(),
 			isHomepage: true,
+			langLinks: {
+				he: '/',
+				en: '/?lang=en',
+				ru: '/?lang=ru',
+			},
+			langBaseLinks: {
+				he: '/',
+				en: '/?lang=en',
+				ru: '/?lang=ru',
+			},
 		})
 	})
 
 	function renderMenu(forcedLang) {
 		const lang = resolveLang(forcedLang, 'he')
 		const ui = UI[lang]
-		const legacyViewMap = {
-			he: 'menus/menu-hebrew',
-			en: 'menus/menu-english',
-			ru: 'menus/menu-russian',
-		}
 
 		return asyncHandler(async (req, res) => {
 			const [items, homepage] = await Promise.all([
@@ -102,35 +93,44 @@ function createPublicController({ repo }) {
 				repo.getHomepage(),
 			])
 			const groupedCategories = groupItemsByCategory(items)
-			const safeTelHref = sanitizeTelHref(
-				homepage.contact.tel,
-				DEFAULT_CONTACT.tel
-			)
+			const contact = homepage.contact || DEFAULT_CONTACT
+			const safeTelHref = sanitizeTelHref(contact.tel, DEFAULT_CONTACT.tel)
+			const telDisplay =
+				(typeof contact.telDisplay === 'string' && contact.telDisplay.trim()) ||
+				DEFAULT_CONTACT.telDisplay
 			const initialCat = resolveCategoryQuery(req.query && req.query.cat)
 			const initialRec = Boolean(req.query && req.query.rec === '1')
+			const querySuffix = buildFilterQuerySuffix(initialCat, initialRec)
 
-			const unifiedMenuExists = fs.existsSync(
-				path.join(VIEWS_DIR, 'menus', 'menu.ejs')
-			)
-			const viewName = unifiedMenuExists ? 'menus/menu' : legacyViewMap[lang]
-
-			res.render(viewName, {
+			res.render('menus/menu', {
 				lang,
 				dir: ui.dir,
 				ui,
+				pageTitle: ui.menuTitle,
 				icons: ICONS,
 				categories: CATEGORIES,
 				groupedCategories,
 				items,
-				pr: unifiedMenuExists ? items : toLegacyMenuItems(items),
 				homepage,
-				contact: homepage.contact,
+				contact,
+				contactDetails: [],
+				telDisplay,
 				safeTelHref,
 				directionsUrl: DEFAULT_CONTACT.directionsUrl,
 				initialCat,
 				initialRec,
 				currentYear: new Date().getFullYear(),
 				isHomepage: false,
+				langLinks: {
+					he: `/menu-hebrew${querySuffix}`,
+					en: `/menu-english${querySuffix}`,
+					ru: `/menu-russian${querySuffix}`,
+				},
+				langBaseLinks: {
+					he: '/menu-hebrew',
+					en: '/menu-english',
+					ru: '/menu-russian',
+				},
 				helpers: {
 					isOutOfStock,
 					formatPrice,
