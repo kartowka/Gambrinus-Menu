@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, nofollow" />
+		<title><%= typeof title === 'string' && title ? title : 'Error' %> · Gambrinus</title>
+		<link rel="stylesheet" href="/css/admin.css" />
+	</head>
+	<body class="adm-body adm-error-page">
+		<main class="adm-auth-shell" role="main">
+			<section class="adm-card adm-error-card" aria-labelledby="error-heading">
+				<p class="adm-error-code"><%= typeof status === 'number' ? status : 500 %></p>
+				<h1 id="error-heading" class="adm-error-title">
+					<%= typeof title === 'string' && title ? title : 'Something Went Wrong' %>
+				</h1>
+				<p class="adm-error-message">
+					<%= typeof message === 'string' && message ? message : 'An unexpected error occurred.' %>
+				</p>
+				<% const safeBack = typeof backHref === 'string' && backHref.startsWith('/') && !backHref.startsWith('//') ? backHref : '/'; %>
+				<p class="adm-error-actions">
+					<a class="adm-btn adm-btn-primary" href="<%= safeBack %>">Return</a>
+				</p>
+			</section>
+		</main>
+	</body>
+</html>

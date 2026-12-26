@@ -1,11 +1,35 @@
-const AccessControl = require('accesscontrol')
-const ac = new AccessControl()
+const POLICY = new Map([
+	[
+		'admin',
+		new Map([
+			[
+				'price_settings',
+				new Set(['readAny', 'createAny', 'updateAny', 'deleteAny']),
+			],
+		]),
+	],
+])
 
-exports.roles = (function () {
-	ac.grant('admin')
-		.readAny('price_settings')
-		.updateAny('price_settings')
-		.deleteAny('price_settings')
+function can(role, action, resource) {
+	if (
+		typeof role !== 'string' ||
+		typeof action !== 'string' ||
+		typeof resource !== 'string'
+	) {
+		return false
+	}
+	const roleResources = POLICY.get(role)
+	if (!roleResources) {
+		return false
+	}
+	const allowedActions = roleResources.get(resource)
+	if (!allowedActions) {
+		return false
+	}
+	return allowedActions.has(action)
+}
 
-	return ac
-})()
+module.exports = {
+	can,
+	POLICY,
+}
