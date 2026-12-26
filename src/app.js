@@ -1,3 +1,5 @@
+const crypto = require('crypto')
+const fs = require('fs')
 const express = require('express')
 const path = require('path')
 const cookieParser = require('cookie-parser')
@@ -26,6 +28,24 @@ const STATIC_OPTIONS = Object.freeze({
 	index: false,
 	redirect: false,
 })
+
+function computeAssetHash(filePath) {
+	try {
+		const buf = fs.readFileSync(filePath)
+		return crypto.createHash('sha256').update(buf).digest('hex').slice(0, 8)
+	} catch (_err) {
+		return 'v1'
+	}
+}
+
+function buildAssetVersions(assetsDir) {
+	return Object.freeze({
+		publicCss: computeAssetHash(path.join(assetsDir, 'css', 'public.css')),
+		publicJs: computeAssetHash(path.join(assetsDir, 'js', 'public.js')),
+		adminCss: computeAssetHash(path.join(assetsDir, 'css', 'admin.css')),
+		adminJs: computeAssetHash(path.join(assetsDir, 'js', 'admin.js')),
+	})
+}
 
 function createApp({
 	repo,
@@ -78,9 +98,36 @@ function createApp({
 
 	// Static mounts strictly limited to src/assets subpaths BEFORE auth/CSRF/flash
 	const assetsDir = path.join(__dirname, 'assets')
-	app.use('/assets', express.static(assetsDir, STATIC_OPTIONS))
-	app.use('/css', express.static(path.join(assetsDir, 'css'), STATIC_OPTIONS))
-	app.use('/js', express.static(path.join(assetsDir, 'js'), STATIC_OPTIONS))
+	const assetVersions = buildAssetVersions(assetsDir)
+	app.locals.assetVersions = assetVersions
+
+	const versionedHashByFile = new Map([
+		[path.join(assetsDir, 'css', 'public.css'), assetVersions.publicCss],
+		[path.join(assetsDir, 'js', 'public.js'), assetVersions.publicJs],
+		[path.join(assetsDir, 'css', 'admin.css'), assetVersions.adminCss],
+		[path.join(assetsDir, 'js', 'admin.js'), assetVersions.adminJs],
+	])
+
+	const versionedStaticOptions = {
+		...STATIC_OPTIONS,
+		setHeaders(res, filePath) {
+			const expected = versionedHashByFile.get(filePath)
+			const req = res.req
+			if (expected && req && req.query && req.query.v === expected) {
+				res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+			}
+		},
+	}
+
+	app.use('/assets', express.static(assetsDir, versionedStaticOptions))
+	app.use(
+		'/css',
+		express.static(path.join(assetsDir, 'css'), versionedStaticOptions)
+	)
+	app.use(
+		'/js',
+		express.static(path.join(assetsDir, 'js'), versionedStaticOptions)
+	)
 	app.use('/img', express.static(path.join(assetsDir, 'img'), STATIC_OPTIONS))
 	app.use(
 		'/fonts',

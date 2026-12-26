@@ -1,14 +1,19 @@
 const express = require('express')
 const { createPublicController } = require('../controllers/public_controller')
 
+function noCacheHtml(_req, res, next) {
+	res.set('Cache-Control', 'no-cache')
+	next()
+}
+
 function createPublicRoutes({ repo }) {
 	const router = express.Router()
 	const controller = createPublicController({ repo })
 
-	router.get('/', controller.renderHomepage)
-	router.get('/menu-hebrew', controller.renderMenu('he'))
-	router.get('/menu-english', controller.renderMenu('en'))
-	router.get('/menu-russian', controller.renderMenu('ru'))
+	router.get('/', noCacheHtml, controller.renderHomepage)
+	router.get('/menu-hebrew', noCacheHtml, controller.renderMenu('he'))
+	router.get('/menu-english', noCacheHtml, controller.renderMenu('en'))
+	router.get('/menu-russian', noCacheHtml, controller.renderMenu('ru'))
 
 	return router
 }

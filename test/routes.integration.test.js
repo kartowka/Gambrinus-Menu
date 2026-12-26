@@ -111,7 +111,13 @@ async function startTestServer(app) {
 	return {
 		server,
 		baseUrl: `http://127.0.0.1:${port}`,
-		close: () => new Promise((resolve, reject) => server.close((err) => (err ? reject(err) : resolve()))),
+		close: () =>
+			new Promise((resolve, reject) => {
+				if (typeof server.closeAllConnections === 'function') {
+					server.closeAllConnections()
+				}
+				server.close((err) => (err ? reject(err) : resolve()))
+			}),
 	}
 }
 
@@ -1487,7 +1493,28 @@ describe('HTTP Integration: Stacked sub-groups, prefill ?cat=&sub=, and 1-tap to
 			// Public menu renders stacked cards + sub-group filter pills for cocktails and stacked cakes + standalone ice cream for desserts
 			const pubRes = await fetch(`${ctx.baseUrl}/menu-english`)
 			assert.equal(pubRes.status, 200)
+			assert.equal(pubRes.headers.get('cache-control'), 'no-cache')
 			const pubHtml = await pubRes.text()
+			const cssMatch = pubHtml.match(/\/css\/public\.css\?v=([a-f0-9]{8})/)
+			const jsMatch = pubHtml.match(/\/js\/public\.js\?v=([a-f0-9]{8})/)
+			assert.ok(cssMatch, 'Expected content-hashed public.css query param')
+			assert.ok(jsMatch, 'Expected content-hashed public.js query param')
+
+			const versionedCss = await fetch(`${ctx.baseUrl}${cssMatch[0]}`)
+			assert.equal(versionedCss.status, 200)
+			assert.equal(
+				versionedCss.headers.get('cache-control'),
+				'public, max-age=31536000, immutable'
+			)
+			await versionedCss.text()
+
+			const unversionedCss = await fetch(`${ctx.baseUrl}/css/public.css`)
+			assert.equal(unversionedCss.status, 200)
+			assert.equal(
+				unversionedCss.headers.get('cache-control'),
+				'public, max-age=0'
+			)
+			await unversionedCss.text()
 			assert.ok(pubHtml.includes('data-sub-filter="vodka"'))
 			assert.ok(pubHtml.includes('data-sub-filter="rum"'))
 			assert.ok(pubHtml.includes('data-subgroup-card="vodka"'))

@@ -5,7 +5,7 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="robots" content="noindex, nofollow" />
 		<title><%= typeof title === 'string' && title ? title : 'Error' %> · Gambrinus</title>
-		<link rel="stylesheet" href="/css/admin.css" />
+		<link rel="stylesheet" href="/css/admin.css?v=<%= assetVersions.adminCss %>" />
 	</head>
 	<body class="adm-body adm-error-page">
 		<main class="adm-auth-shell" role="main">
