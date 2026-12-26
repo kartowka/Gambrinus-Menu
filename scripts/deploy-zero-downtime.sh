@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 # Zero-downtime rolling deploy for Docker Compose + Traefik.
+# Usage:
+#   bash scripts/deploy-zero-downtime.sh
+#   bash scripts/deploy-zero-downtime.sh -f docker-compose.prod.yml
+#   SERVICE=gambrinus bash scripts/deploy-zero-downtime.sh -f /path/to/docker-compose.prod.yml
+#
 # 1. Builds the new image while the existing container continues serving live traffic.
 # 2. Starts a fresh container alongside the old one (--scale + --no-recreate).
 # 3. Waits for the new container's /healthz Docker healthcheck to turn healthy.
@@ -8,19 +13,20 @@
 
 set -euo pipefail
 
-SERVICE="app"
+SERVICE="${SERVICE:-app}"
 HEALTH_TIMEOUT_SECONDS="${HEALTH_TIMEOUT_SECONDS:-60}"
 TRAEFIK_DRAIN_WAIT_SECONDS="${TRAEFIK_DRAIN_WAIT_SECONDS:-7}"
+COMPOSE_CMD=(docker compose "$@")
 
 echo "[deploy] Building new image for service '${SERVICE}' while live container continues serving..."
-docker compose build "${SERVICE}"
+"${COMPOSE_CMD[@]}" build "${SERVICE}"
 
-OLD_IDS="$(docker compose ps -q --status running "${SERVICE}" || true)"
-PREV_ALL_IDS="$(docker compose ps -aq "${SERVICE}" || true)"
+OLD_IDS="$("${COMPOSE_CMD[@]}" ps -q --status running "${SERVICE}" || true)"
+PREV_ALL_IDS="$("${COMPOSE_CMD[@]}" ps -aq "${SERVICE}" || true)"
 
 if [ -z "${OLD_IDS}" ]; then
   echo "[deploy] No running '${SERVICE}' container found; starting fresh..."
-  docker compose up -d --wait "${SERVICE}"
+  "${COMPOSE_CMD[@]}" up -d --wait "${SERVICE}"
   echo "[deploy] Fresh deploy healthy."
   exit 0
 fi
@@ -29,9 +35,9 @@ OLD_COUNT="$(printf '%s\n' "${OLD_IDS}" | sed '/^$/d' | wc -l | tr -d ' ')"
 TARGET_SCALE=$((OLD_COUNT + 1))
 
 echo "[deploy] Scaling '${SERVICE}' from ${OLD_COUNT} to ${TARGET_SCALE} (keeping old container(s) running)..."
-docker compose up -d --no-deps --scale "${SERVICE}=${TARGET_SCALE}" --no-recreate "${SERVICE}"
+"${COMPOSE_CMD[@]}" up -d --no-deps --scale "${SERVICE}=${TARGET_SCALE}" --no-recreate "${SERVICE}"
 
-ALL_IDS="$(docker compose ps -aq "${SERVICE}")"
+ALL_IDS="$("${COMPOSE_CMD[@]}" ps -aq "${SERVICE}")"
 NEW_IDS=""
 for cid in ${ALL_IDS}; do
   if ! printf '%s\n' "${PREV_ALL_IDS}" | grep -qx "${cid}"; then
@@ -98,6 +104,6 @@ for cid in ${OLD_IDS}; do
 done
 
 echo "[deploy] Normalizing '${SERVICE}' scale back to 1..."
-docker compose up -d --no-deps --scale "${SERVICE}=1" --no-recreate "${SERVICE}"
+"${COMPOSE_CMD[@]}" up -d --no-deps --scale "${SERVICE}=1" --no-recreate "${SERVICE}"
 
 echo "[deploy] Zero-downtime deploy complete."
