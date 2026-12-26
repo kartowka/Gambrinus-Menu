@@ -121,15 +121,9 @@ textarea {
 	inset: 58px 0 0 0;
 	background-color: var(--pub-bg-fallback);
 	background-image: url('/img/bg_pc.jpg');
-	background-size: cover;
+	background-size: contain;
 	background-position: left top;
 	background-repeat: no-repeat;
-}
-
-@media (min-aspect-ratio: 1/1) {
-	.pub-backdrop-img {
-		background-size: contain;
-	}
 }
 
 .pub-backdrop-scrim {
@@ -138,11 +132,24 @@ textarea {
 	background:
 		linear-gradient(
 			180deg,
-			rgba(0, 0, 0, 0.26) 0%,
-			rgba(0, 0, 0, 0.34) 24%,
-			rgba(0, 0, 0, 0.62) 60%,
-			rgba(0, 0, 0, 0.8) 100%
+			rgba(0, 0, 0, 0.22) 0%,
+			rgba(0, 0, 0, 0.32) 32%,
+			rgba(0, 0, 0, 0.85) 54%,
+			rgba(0, 0, 0, 0.96) 100%
 		);
+}
+
+@media (min-aspect-ratio: 1/1) {
+	.pub-backdrop-scrim {
+		background:
+			linear-gradient(
+				180deg,
+				rgba(0, 0, 0, 0.24) 0%,
+				rgba(0, 0, 0, 0.32) 24%,
+				rgba(0, 0, 0, 0.62) 60%,
+				rgba(0, 0, 0, 0.8) 100%
+			);
+	}
 }
 
 .pub-content-wrap {
