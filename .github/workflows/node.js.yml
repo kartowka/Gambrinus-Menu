@@ -22,6 +22,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      - name: Verify production Docker build
+        run: docker build --target production -t gambrinus-menu:ci .
 
   deploy:
     needs: ci
@@ -31,20 +33,18 @@ jobs:
       group: deploy-production
       cancel-in-progress: false
     steps:
-      - name: Deploy over SSH
+      - name: Deploy with Docker Compose over SSH
         uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        env:
+          DEPLOY_DIR: ${{ vars.DEPLOY_DIR || '/var/www/Gambrinus-Menu' }}
         with:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USERNAME }}
           port: ${{ secrets.PORT }}
           key: ${{ secrets.SSHKEY }}
+          envs: DEPLOY_DIR
           script: |
             set -euo pipefail
-            cd /var/www/Gambrinus-Menu
+            cd "${DEPLOY_DIR}"
             git pull --ff-only
-            npm ci --omit=dev --no-audit --no-fund
-            if pm2 describe gambrinus-menu >/dev/null 2>&1; then
-              pm2 reload gambrinus-menu --update-env
-            else
-              pm2 start npm --name gambrinus-menu -- start
-            fi
+            docker compose up -d --build --remove-orphans --wait
