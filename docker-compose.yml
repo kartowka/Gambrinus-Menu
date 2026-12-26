@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # Gambrinus Menu App (MongoDB Atlas + Existing Traefik)
   app:
@@ -10,11 +8,17 @@ services:
     restart: unless-stopped
     expose:
       - "3000"
-    env_file:
-      - src/.env
     environment:
       - NODE_ENV=production
       - PORT=3000
+      - DB_URI=${DB_URI:?DB_URI is required}
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET is required}
+      # Use 1 for Traefik-only; set to 2 or explicit IP/CIDR allowlist if Cloudflare proxies in front of Traefik
+      - TRUST_PROXY=${TRUST_PROXY:-1}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.gambrinus.rule=Host(`gambrinus.kartowka.win`) || Host(`gambrinus.co.il`)"

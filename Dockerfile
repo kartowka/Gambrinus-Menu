@@ -1,37 +1,31 @@
-# Production stage - ultra minimal
-FROM node:18-alpine AS production
+# Production stage - Node 24 LTS Alpine (no native C++ build tools needed)
+FROM node:24-alpine AS production
 
-# Install build dependencies and dumb-init
-RUN apk add --no-cache \
-    dumb-init \
-    python3 \
-    make \
-    g++ \
-    && ln -sf python3 /usr/bin/python
+# Install dumb-init for proper PID 1 signal handling
+RUN apk add --no-cache dumb-init
 
-# Create non-root user
+# Create non-root user and group
 RUN addgroup -g 1001 -S nodejs && \
-    adduser -S nextjs -u 1001
+    adduser -S appuser -u 1001 -G nodejs
 
 # Set working directory
 WORKDIR /app
 
-# Copy package files
+# Copy package manifests (including package-lock.json) for deterministic install
 COPY package*.json ./
 
-# Install production dependencies (bcrypt needs compilation)
-RUN npm install --only=production --no-audit --no-fund && \
-    npm cache clean --force && \
-    rm -rf /tmp/* && \
-    apk del python3 make g++
+# Install production dependencies only
+RUN npm ci --omit=dev --no-audit --no-fund && \
+    npm cache clean --force
 
-# Copy application code and set ownership
-COPY --chown=nextjs:nodejs src/ ./src/
+# Copy application source and migration scripts with non-root ownership
+COPY --chown=appuser:nodejs src/ ./src/
+COPY --chown=appuser:nodejs scripts/ ./scripts/
 
 # Switch to non-root user
-USER nextjs
+USER appuser
 
-# Expose port
+# Expose application port
 EXPOSE 3000
 
 # Use dumb-init for proper signal handling
