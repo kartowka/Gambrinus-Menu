@@ -693,8 +693,7 @@ a {
 	margin-top: 2px;
 	font-size: 14px;
 	color: var(--adm-ink-secondary);
-	text-align: match-parent;
-	unicode-bidi: isolate;
+	text-align: start;
 	overflow-wrap: anywhere;
 }
 
