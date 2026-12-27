@@ -344,6 +344,13 @@
 				sb.addEventListener('click', () => {
 					activeSubBySection.set(secId, sb.dataset.subFilter || 'all')
 					apply()
+					if (sb.scrollIntoView) {
+						sb.scrollIntoView({
+							behavior: reduced ? 'auto' : 'smooth',
+							block: 'nearest',
+							inline: 'center',
+						})
+					}
 				})
 			}
 		}

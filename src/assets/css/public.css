@@ -239,6 +239,7 @@ textarea {
 .pub-brand-link:focus-visible,
 .pub-lang-btn:focus-visible,
 .pub-cat-pill:focus-visible,
+.pub-sub-pill:focus-visible,
 .pub-cta-btn:focus-visible,
 .pub-home-menu-btn:focus-visible,
 .pub-phone-link:focus-visible {
@@ -577,7 +578,7 @@ textarea {
 	border: 1px solid rgba(255, 255, 255, 0.16);
 	background: rgba(18, 13, 10, 0.72);
 	color: var(--pub-text-secondary);
-	font-family: var(--font-body);
+	font-family: var(--font-sans);
 	font-size: 0.875rem;
 	font-weight: 600;
 	white-space: nowrap;
@@ -693,7 +694,7 @@ textarea {
 
 .pub-stack-row-name {
 	margin: 0;
-	font-family: var(--font-body);
+	font-family: var(--font-sans);
 	font-size: 1rem;
 	font-weight: 700;
 	line-height: 1.35;
@@ -1094,6 +1095,19 @@ textarea {
 
 	.pub-footer-grid.is-two-col {
 		grid-template-columns: 1.2fr 1fr;
+	}
+}
+
+@media (min-width: 768px), (hover: hover) and (pointer: fine) {
+	.pub-cat-scroll {
+		flex-wrap: wrap;
+		justify-content: center;
+		overflow-x: visible;
+	}
+
+	.pub-sub-pills {
+		flex-wrap: wrap;
+		overflow-x: visible;
 	}
 }
 
